@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "LaraOwl",
   "colors": {
     "primary": "#16A34A",
     "light": "#07C983",
@@ -16,19 +16,56 @@
           "index",
           "quickstart"
         ]
+      },
+      {
+        "group": "Installation",
+        "pages": [
+          "server-requirements",
+          "installation",
+          "configuration"
+        ]
+      },
+      {
+        "group": "Concepts",
+        "pages": [
+          "architecture",
+          "features",
+          "dashboard"
+        ]
+      },
+      {
+        "group": "Monitoring & Alerts",
+        "pages": [
+          "client",
+          "alerts",
+          "security"
+        ]
+      },
+      {
+        "group": "Maintenance",
+        "pages": [
+          "updating",
+          "troubleshooting"
+        ]
+      },
+      {
+        "group": "Community",
+        "pages": [
+          "contributing"
+        ]
       }
     ],
     "global": {
       "anchors": [
         {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
+          "anchor": "GitHub",
+          "href": "https://github.com/laraowl/laraowl",
+          "icon": "github"
         },
         {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
+          "anchor": "Issues",
+          "href": "https://github.com/laraowl/laraowl/issues",
+          "icon": "bug"
         }
       ]
     }
@@ -40,14 +77,14 @@
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "label": "Issues",
+        "href": "https://github.com/laraowl/laraowl/issues"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "label": "GitHub",
+      "href": "https://github.com/laraowl/laraowl"
     }
   },
   "contextual": {
@@ -64,9 +101,7 @@
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/laraowl/laraowl"
     }
   }
 }

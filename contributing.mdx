@@ -1,0 +1,59 @@
+---
+title: "Contributing"
+description: "Help improve LaraOwl."
+---
+
+LaraOwl is open-source software licensed under the [Apache License 2.0](https://github.com/laraowl/laraowl/blob/main/LICENSE), and contributions are welcome — whether that's code, documentation, or a well-written bug report.
+
+## Report a bug
+
+Found something broken? [Open an issue](https://github.com/laraowl/laraowl/issues) and include:
+
+- Your LaraOwl version and install method (Docker or Composer).
+- Steps to reproduce the problem.
+- What you expected to happen versus what actually happened.
+- Relevant log output from `storage/logs/laravel.log` (or `docker compose logs`).
+
+## Request a feature
+
+Have an idea? Open an issue describing the use case and the problem it solves. Discussing the approach before you build it saves everyone time.
+
+## Submit a pull request
+
+<Steps>
+  <Step title="Fork and branch">
+    Fork the repository and create a descriptive branch (for example, `fix/uptime-check-timeout`).
+  </Step>
+  <Step title="Set up the project locally">
+    Install dependencies and start the development environment:
+
+    ```bash
+    composer setup
+    composer dev
+    ```
+  </Step>
+  <Step title="Make your change with tests">
+    Every change should be covered by a test. LaraOwl uses [Pest](https://pestphp.com):
+
+    ```bash
+    php artisan test
+    ```
+  </Step>
+  <Step title="Format and lint">
+    Match the project's code style before committing:
+
+    ```bash
+    vendor/bin/pint       # PHP
+    npm run lint          # JavaScript / TypeScript
+    ```
+  </Step>
+  <Step title="Open the pull request">
+    Push your branch and open a PR against `main`. Describe what changed and why, and link any related issue.
+  </Step>
+</Steps>
+
+<Tip>
+  Keep pull requests focused. Small, single-purpose changes are reviewed and merged faster than large ones.
+</Tip>
+
+Thank you for helping make LaraOwl better.
