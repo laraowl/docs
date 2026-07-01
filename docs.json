@@ -3,11 +3,14 @@
   "theme": "mint",
   "name": "LaraOwl",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#F59E0B",
+    "light": "#FCD34D",
+    "dark": "#D97706"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "/favicon.png",
+  "appearance": {
+    "default": "dark"
+  },
   "navigation": {
     "pages": [
       {
@@ -71,8 +74,8 @@
     }
   },
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "/logo/owl.png",
+    "dark": "/logo/owl.png"
   },
   "navbar": {
     "links": [
