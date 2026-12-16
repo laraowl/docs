@@ -1,0 +1,42 @@
+---
+title: "Search, storage and alerts"
+description: "Explore records, send custom events and manage your alert inbox in a single project."
+---
+
+Select a team and project in the sidebar. **Global search**, **Storage analytics** and **Custom events** default to the last 24 hours. Choose an hour, a day, seven days or 30 days and submit the filter. Results reflect the records your client sent and your server retained.
+
+## Global search
+
+Enter a route fragment, query text, event name, log message or record type. Enter the full trace ID, user key or fingerprint for an exact identifier match. Search uses stored messages and grouped labels. It does not scan arbitrary JSON properties. You can also see up to ten matching issues by title or message, based on when the issue was last seen.
+
+Select a record to inspect it or select its trace to open [Performance Insights](/performance-insights). Results stay within your current project. Narrow the period on large projects to reduce query time.
+
+## Storage analytics
+
+Select **Storage analytics** to compare the size and share of retained JSON payloads by type. Each row shows the count, average size and largest payload. The server reads the selected records on demand. Start with one hour on busy projects.
+
+The total excludes indexes, database overhead, aggregates and backups. The database's JSON representation can affect the byte count. Use these figures to review your [sampling settings](/client#sampling-and-metadata) and retention period. They do not measure free disk space.
+
+## Custom events
+
+In the **monitored Laravel application**, use a client version that includes the event method.
+
+```php
+use Laraowl\Client\Facades\LaraowlClient;
+
+LaraowlClient::event('checkout.completed', [
+    'items' => 3,
+    'currency' => 'EGP',
+    'express' => true,
+]);
+```
+
+Use 1–120 letters (ASCII), numbers, dots, colons, underscores or hyphens. Use named properties with scalar or null values. Invalid names or nested properties raise an exception when capturing an event. Keep properties small. Omit secrets, credentials and personal information. The client masks common sensitive key names, but it cannot detect every sensitive value.
+
+The client buffers events with their execution and trace IDs. It skips them while monitoring is disabled, paused or sampled out at the time of the call. Open **Custom events**, filter by name and expand **Properties**. Select the trace to inspect related records.
+
+## Alert inbox
+
+Configure [alert rules](/alerts) in the project. An enabled rule adds a notice when it passes its trigger and throttle checks, even without an external integration. Team members with project access can review the same notices. Each member can select **Unread**, **Mark read** or **Mark unread** independently. The LaraOwl server scheduler removes notices older than 30 days.
+
+**Notifications** shows Laravel notification activity captured from your application. **Alert inbox** shows LaraOwl alerts.

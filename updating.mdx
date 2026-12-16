@@ -3,6 +3,10 @@ title: "Updating"
 description: "Safely upgrade your LaraOwl server to the latest version."
 ---
 
+<Note>
+  Run the server migrations before starting updated workers. The alert inbox needs the project notices and read receipts tables. Restart workers after deploying the code. Update the monitored application's client separately to send [custom events](/explore#custom-events).
+</Note>
+
 Keep LaraOwl current to receive new features, security patches, and bug fixes. The process differs slightly between Docker and Composer installs. Follow the one that matches how you deployed.
 
 <Warning>

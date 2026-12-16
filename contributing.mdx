@@ -64,6 +64,12 @@ LaraOwl is created and maintained by **Abdelmjid Saber**.
   Creator & lead maintainer — [@megoxv](https://github.com/megoxv)
 </Card>
 
+## Release checks
+
+The server workflow runs tests and checks FrankenPHP Classic with MySQL and PostgreSQL. The integration checks exercise HTTPS ingestion, Horizon, request history, queue snapshots and traces. The client repository runs its own unit tests and static analysis.
+
+For an approved release, maintainers push a stable tag in the form `vX.Y.Z` in the relevant repository. For the server, first match the version in `app/Support/Version.php` and the heading in `RELEASE_NOTES.md`. The workflow creates a GitHub Release after the required checks pass. The server uses the reviewed release notes and the client generates its notes automatically. A branch push, pull request or manual test run does not publish a release. Running installations still follow the [update procedure](/updating).
+
 ## Contributors
 
 LaraOwl is built by its community. Thank you to everyone who has contributed code, documentation, and bug reports.

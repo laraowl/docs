@@ -6,12 +6,14 @@ description: "Investigate slow endpoints, repeated queries, traces, queue delays
 Open your project's [dashboard](/dashboard) and select **Performance Insights**. Start with **Endpoint performance** to find a slow route, then use the query tables and **Distributed trace** to investigate individual executions.
 
 <Note>
-  The page reads the latest **2,000 events** across all event types in this project. Each summary table shows up to 25 groups. The dashboard time filter does not change this sample. A busy route can push earlier events out of view. Trace lookup uses a separate query.
+  The score, endpoint diagnostics, and anomaly checks use the latest **2,000 events** across all event types in this project. Each diagnostic table shows up to 25 groups. The dashboard time filter does not change this sample. A busy route can push earlier events out of view. Trace lookup, queue depth and request history use separate queries.
 </Note>
 
 ## Endpoint performance and score
 
-Each row groups requests by HTTP method and route path. The table shows the slowest p95 first. A p95 of 800 ms means at least 95% of the sampled requests completed within 800 ms. Stage columns show **averages** in milliseconds for bootstrap, middleware, action, rendering, sending and termination.
+**Request history** shows request volume, 5xx errors, weighted mean and peak duration across retained hourly aggregates, including traffic beyond the sample. Choose the current hour, 24 hours, 7 days or 30 days. The current partial hour counts as one bucket. Check the displayed start time. Totals include all endpoints and the table lists the busiest 25. This selector only changes history.
+
+Each row of **Endpoint performance** groups requests by HTTP method and route path. The table shows the slowest p95 first. A p95 of 800 ms means at least 95% of the sampled requests completed within 800 ms. Stage columns show **averages** in milliseconds for bootstrap, middleware, action, rendering, sending and termination.
 
 If **Action** takes most of the time, check the route's queries and outgoing HTTP calls. If p95 is high while the averages are low, inspect individual slow requests.
 
@@ -39,7 +41,7 @@ For example, if an orders page repeatedly loads each order's customer, try eager
 
 ## Distributed tracing
 
-Select a trace link or enter a **Trace ID** and click **Load trace**. LaraOwl displays the first 200 stored events for that trace in the current project, sorted by event timestamp. You can look up a retained trace even when it has left the recent sample.
+Select a trace link or enter a **Trace ID** and click **Load trace**. LaraOwl displays the first 200 stored events for that trace in the current project, sorted by event timestamp. The waterfall shows each event's offset from the earliest timestamp and its duration. Hover over a bar for its offset. Keep clocks synchronized across servers. You can look up a retained trace even when it has left the recent sample.
 
 ### Connect two services
 
@@ -78,7 +80,15 @@ Compare **Deployments** rows by request count, 5xx errors and p95. First and las
 
 **Queue health** groups events by queue connection and queue name. Review dispatched jobs, attempts, releases, retries, failures and p95 execution time. A retry is an attempt numbered above one.
 
-**Wait p95** measures the time from dispatch to the first attempt for matching job IDs. It includes scheduled delays. Missing pairs leave gaps. Check the queue backend or Horizon for live queue depth.
+**Wait p95** measures the time from dispatch to the first attempt for matching job IDs. It includes scheduled delays. Missing pairs leave gaps. For **Live queue depth**, set the queue names in the monitored application's environment.
+
+```dotenv
+LARAOWL_MONITOR_QUEUES=default,orders
+```
+
+Refresh the client configuration and run its Laravel scheduler every minute. The client reads the default queue connection and sends a snapshot once a minute. Leave the list empty to disable collection. The page checks for a new snapshot every 15 seconds while visible and marks data older than two minutes as stale. It shows up to 100 queues from the latest project snapshot. For a shared project, configure one scheduler to report the complete list.
+
+**Total** uses the driver's size, which can include delayed and reserved jobs. **Pending** shows ready jobs when the driver supports that count. A dash means the count is unavailable. A failed read appears as **Unavailable**.
 
 - High wait with short execution times can indicate a worker shortage or deliberate delays.
 - Long execution times with normal wait point to work inside the job.
@@ -109,4 +119,4 @@ docker compose exec app php artisan laraowl:scan-anomalies
 
 For a native installation, refresh your configuration, keep the [scheduler running](/installation#required-background-processes) and run `php artisan laraowl:scan-anomalies` for a manual check.
 
-The scheduler checks every minute for projects with a request in the last five minutes. It writes **LaraOwl performance anomaly** warnings to the server log. A shared persistent cache suppresses repeats for 15 minutes per project and affected endpoint or worker. The scanner does not send notifications through project alert channels.
+The scheduler checks every minute for projects with a request in the last five minutes. It writes **LaraOwl performance anomaly** warnings to the server log. A shared persistent cache suppresses repeats for 15 minutes per project and affected endpoint or worker. To receive notifications, create a **Performance anomaly** rule in project settings and select enabled integrations for this project. The rule's own throttle also applies. Without an enabled rule the scanner only logs findings.
