@@ -3,7 +3,7 @@ title: "Architecture"
 description: "How data flows from your application to the LaraOwl dashboard."
 ---
 
-LaraOwl is split into two parts: the **client package** that lives inside each monitored Laravel application, and the **server** that ingests, stores, and visualizes the data. The two communicate over authenticated HTTP, and everything is processed asynchronously so your application never waits on monitoring.
+LaraOwl is split into two parts: the **client package** that lives inside each monitored Laravel application, and the **server** that ingests, stores, and visualizes the data. They communicate over authenticated HTTP. The Docker stack processes incoming batches through Redis and Horizon.
 
 ## Overview
 
@@ -50,7 +50,7 @@ LaraOwl is split into two parts: the **client package** that lives inside each m
     Captured data is sent via authenticated HTTP `POST` to the server's `/api/ingest` endpoint, using the project's API token.
   </Step>
   <Step title="Queue">
-    The server **immediately queues** the payload and responds with `200 OK` — zero processing delay, so your application's request lifecycle is never blocked.
+    With a background queue, the server returns `200 OK` after dispatch. The job may still be waiting to run.
   </Step>
   <Step title="Process">
     A **queue worker** picks up the `ProcessIngestedRecords` job. The `IngestService` stores the records, calculates fingerprints to group related issues, runs security analysis, and evaluates alert thresholds.
@@ -62,7 +62,7 @@ LaraOwl is split into two parts: the **client package** that lives inside each m
 
 ## Why asynchronous ingestion matters
 
-Because the server queues each payload and returns instantly, the cost of monitoring on your application is a single lightweight HTTP call. All the heavy work — storage, issue grouping, threat detection, and broadcasting — happens on the LaraOwl server's background workers, not in your users' requests.
+The server processes records in background jobs. The client normally sends batches over HTTP from the monitored application. Set `LARAOWL_QUEUE_CONNECTION` in that application to move regular batch delivery to its own queue. Run a worker on the selected connection. Some urgent events still use synchronous HTTP.
 
 <Note>
   This is why a running queue worker is **required** on the server. Without it, ingested payloads are accepted but never processed, and nothing appears in the dashboard. See [Troubleshooting](/troubleshooting#data-isnt-showing-up-in-the-dashboard).

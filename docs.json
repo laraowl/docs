@@ -29,19 +29,19 @@
         ]
       },
       {
-        "group": "Concepts",
+        "group": "Monitoring",
         "pages": [
-          "architecture",
-          "features",
-          "dashboard"
+          "client",
+          "dashboard",
+          "performance-insights",
+          "alerts",
+          "security"
         ]
       },
       {
-        "group": "Monitoring & Alerts",
+        "group": "Technical Reference",
         "pages": [
-          "client",
-          "alerts",
-          "security"
+          "architecture"
         ]
       },
       {
@@ -57,21 +57,7 @@
           "contributing"
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "GitHub",
-          "href": "https://github.com/laraowl/laraowl",
-          "icon": "github"
-        },
-        {
-          "anchor": "Issues",
-          "href": "https://github.com/laraowl/laraowl/issues",
-          "icon": "bug"
-        }
-      ]
-    }
+    ]
   },
   "logo": {
     "light": "/logo/owl.png",
@@ -101,10 +87,5 @@
       "cursor",
       "vscode"
     ]
-  },
-  "footer": {
-    "socials": {
-      "github": "https://github.com/laraowl/laraowl"
-    }
   }
 }

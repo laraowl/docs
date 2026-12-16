@@ -19,7 +19,7 @@ composer require laraowl/client
 
 ## 2. Configure
 
-Run the interactive setup command, which writes the required configuration for you:
+For a new installation, run the interactive setup command. It republishes `config/laraowl.php`. If you have customized that file, use the manual settings below to preserve your changes.
 
 ```bash
 php artisan laraowl:install
@@ -38,7 +38,7 @@ LARAOWL_TOKEN=your_project_api_token
 | `LARAOWL_TOKEN` | The API token for the project this app reports to. Found in **Project Settings → API Keys**. |
 
 <Warning>
-  The API token maps each application to one project. Use a **separate token per application** so their data stays isolated in its own project dashboard.
+  The API token maps each application to one project. Use separate project tokens to isolate unrelated applications. For a shared service trace, see [Distributed tracing](/performance-insights#distributed-tracing).
 </Warning>
 
 ## 3. Optional: forward application logs
@@ -46,10 +46,25 @@ LARAOWL_TOKEN=your_project_api_token
 To ship the application's logs into LaraOwl's centralized log viewer, add the `laraowl` channel to your log stack:
 
 ```dotenv
-LOG_STACK=stack,laraowl
+LOG_CHANNEL=stack
+LOG_STACK=single,laraowl
 ```
 
-That's it. Your application will immediately begin sending telemetry data to the LaraOwl server.
+This example keeps the local `single` channel. If you already use other channels, append `laraowl` to that list. Keep `stack` out of its own channel list to avoid a circular reference.
+
+## Sampling and metadata
+
+Set these optional variables in the monitored application's `.env`. Refresh cached configuration and restart persistent workers after changes.
+
+| Variable | Purpose |
+| --- | --- |
+| `LARAOWL_SAMPLE_REQUESTS` | Fraction of requests to sample. The default is `1.0`. Set `0.25` for approximately one in four. |
+| `LARAOWL_KEEP_HTTP_ERRORS` | With partial sampling, keep requests returning HTTP 400 or higher. |
+| `LARAOWL_KEEP_SLOW_MS` | With partial sampling, keep requests at or above this duration in milliseconds. The default of `0` disables this rule. |
+| `LARAOWL_DEPLOY` | Release identifier for deployment comparisons. |
+| `LARAOWL_SERVER_NAME` | Service instance name. Defaults to the hostname. |
+
+See [Performance Insights](/performance-insights) for trace propagation, queue health and per-worker memory trends.
 
 ## Verify the connection
 
@@ -61,4 +76,4 @@ Generate some traffic by hitting a few routes, then open the project dashboard. 
 
 ## What happens next
 
-The client sends captured data to the server's `/api/ingest` endpoint over authenticated HTTP. The server queues it instantly and processes it in the background — so monitoring adds negligible overhead to your application. See [Architecture](/architecture) for the full data flow.
+The client posts batches to `/api/ingest` over authenticated HTTP. The server queues them for processing. See [Architecture](/architecture) for delivery and queue behavior.

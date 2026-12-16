@@ -6,7 +6,7 @@ description: "Configure the environment, database, and LaraOwl-specific settings
 LaraOwl is configured through the `.env` file in the project root, following standard Laravel conventions. This page covers the variables that matter most for a LaraOwl deployment.
 
 <Note>
-  After changing any `.env` value in production, clear the cached configuration so the new values take effect: `php artisan optimize:clear` (Composer) or `docker compose restart` (Docker).
+  After editing `.env`, run `php artisan config:cache` for a native install or `docker compose up -d --build --wait` for Docker. See [Docker installation](/installation#docker) for startup checks.
 </Note>
 
 ## Application
@@ -29,7 +29,11 @@ ALLOW_REGISTRATION=false
 
 ## Database
 
-LaraOwl defaults to PostgreSQL. To use MySQL, set `DB_CONNECTION=mysql` and adjust the port to `3306`.
+Docker uses PostgreSQL by default with `DB_HOST=db`. For MySQL in Docker, follow [MySQL with Docker](#mysql-with-docker).
+
+### Native database settings
+
+For a Composer installation with a local database, choose the matching settings.
 
 <CodeGroup>
 ```dotenv PostgreSQL
@@ -51,9 +55,24 @@ DB_PASSWORD=your-secure-password
 ```
 </CodeGroup>
 
-<Info>
-  When using Docker, `DB_HOST` is the Compose service name (`db`), not `127.0.0.1`.
-</Info>
+### MySQL with Docker
+
+For a fresh installation, set these values in `.env` and choose a strong `DB_PASSWORD`. Use a non-root database user.
+
+```dotenv
+COMPOSE_FILE=docker-compose.yaml:docker-compose.mysql.yaml
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=laraowl
+DB_USERNAME=laraowl
+```
+
+On Windows, separate the two Compose filenames with `;` instead of `:`. Run `docker compose config --quiet` before [starting the stack](/installation#docker).
+
+<Warning>
+  Switching database engines selects a separate volume. Back up the original database and migrate your data explicitly before switching an existing installation.
+</Warning>
 
 ## Queue, cache, and broadcasting
 
@@ -120,16 +139,6 @@ MAIL_FROM_ADDRESS="alerts@your-domain.com"
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-## Client-side variables
+## Monitoring settings
 
-The following variables are **not** set on the LaraOwl server — they belong in the `.env` file of each Laravel application you monitor, provided by the `laraowl/client` package:
-
-```dotenv
-LARAOWL_SERVER_URL=https://your-laraowl-server.com
-LARAOWL_TOKEN=your_project_api_token
-
-# Optional: forward application logs to LaraOwl
-LOG_STACK=stack,laraowl
-```
-
-You can find each project's API token in **Project Settings → API Keys** in the dashboard. See [Getting started](/quickstart) for the full client setup.
+To scan for latency and memory anomalies, follow [Automated anomaly detection](/performance-insights#automated-anomaly-detection). Configure project tokens, sampling and log forwarding in the [monitored application](/client).

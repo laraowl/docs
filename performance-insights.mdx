@@ -1,0 +1,112 @@
+---
+title: "Performance Insights"
+description: "Investigate slow endpoints, repeated queries, traces, queue delays and worker memory growth in Performance Insights."
+---
+
+Open your project's [dashboard](/dashboard) and select **Performance Insights**. Start with **Endpoint performance** to find a slow route, then use the query tables and **Distributed trace** to investigate individual executions.
+
+<Note>
+  The page reads the latest **2,000 events** across all event types in this project. Each summary table shows up to 25 groups. The dashboard time filter does not change this sample. A busy route can push earlier events out of view. Trace lookup uses a separate query.
+</Note>
+
+## Endpoint performance and score
+
+Each row groups requests by HTTP method and route path. The table shows the slowest p95 first. A p95 of 800 ms means at least 95% of the sampled requests completed within 800 ms. Stage columns show **averages** in milliseconds for bootstrap, middleware, action, rendering, sending and termination.
+
+If **Action** takes most of the time, check the route's queries and outgoing HTTP calls. If p95 is high while the averages are low, inspect individual slow requests.
+
+### How scoring works
+
+The overall score weights each sampled request equally. Each endpoint also gets its own score. The **Errors** column counts HTTP 5xx responses.
+
+| Request outcome | Credit |
+| --- | ---: |
+| Any 5xx response | 0 |
+| Other response up to 300 ms | 1 |
+| Other response over 300 ms and up to 1,200 ms | 0.5 |
+| Other response over 1,200 ms | 0 |
+
+LaraOwl multiplies average credit by 100 and rounds to the nearest integer. For example, eight fast requests, one 700 ms request and one 500 response score **85 out of 100**. A dash means the sample contains no requests. These cutoffs are independent of [project alert thresholds](/alerts#performance-thresholds).
+
+## Query analysis
+
+| Table | What triggers a row | What to check |
+| --- | --- | --- |
+| **Possible N+1 queries** | At least five matching SELECTs with the same fingerprint, call site, execution ID and trace grouping. | Open the trace. Check whether a loop loads one relationship per item. |
+| **Slow queries** | Individual calls taking at least 100 ms, grouped by fingerprint and ranked by total time. | Compare the call count, total and maximum durations. Only qualifying calls contribute to these totals. |
+
+For example, if an orders page repeatedly loads each order's customer, try eager loading with `Order::with('customer')->get()`. Repeat the same request and check the query count. Repeated calls can also be intentional. If both tables are empty, check that the monitored application captures queries and that `LARAOWL_IGNORE_QUERIES` is false.
+
+## Distributed tracing
+
+Select a trace link or enter a **Trace ID** and click **Load trace**. LaraOwl displays the first 200 stored events for that trace in the current project, sorted by event timestamp. You can look up a retained trace even when it has left the recent sample.
+
+### Connect two services
+
+Use a shared LaraOwl project only for services whose telemetry belongs together. Each project has an isolated trace view. Keep independent applications in separate projects.
+
+1. Install the [client](/client) in both services. For this example, the orders service calls the billing service through Laravel's HTTP client.
+2. In the **orders application**, list the exact destination hostnames, without schemes, ports or paths. Keep outgoing request capture enabled.
+
+   ```dotenv
+   LARAOWL_TRACE_HOSTS=billing.internal
+   LARAOWL_IGNORE_OUTGOING=false
+   ```
+
+3. In the **billing application**, accept incoming W3C `traceparent` headers only behind an ingress that removes untrusted headers.
+
+   ```dotenv
+   LARAOWL_ACCEPT_TRACEPARENT=true
+   ```
+
+4. Refresh the applications' cached configuration and restart persistent workers. Trigger a request from orders to billing. In **Distributed trace**, match the outgoing **Span** with the receiving **Parent**.
+
+Propagation is opt-in. The client preserves existing headers and accepts version `00` trace parents. Each service makes its own sampling decision. If a span is missing, check sampling, hostnames, project tokens and whether the call used Laravel's HTTP client.
+
+## Deployment tracking
+
+Set these values in the **monitored application**. Change the deployment ID on each release and give each service instance a stable name.
+
+```dotenv
+LARAOWL_DEPLOY=release-2026-12-16
+LARAOWL_SERVER_NAME=orders-01
+```
+
+Compare **Deployments** rows by request count, 5xx errors and p95. First and last timestamps mark observed requests in the sample. A release without captured traffic has no row. Compare similar traffic mixes before attributing a slowdown to a deployment.
+
+## Queue health
+
+**Queue health** groups events by queue connection and queue name. Review dispatched jobs, attempts, releases, retries, failures and p95 execution time. A retry is an attempt numbered above one.
+
+**Wait p95** measures the time from dispatch to the first attempt for matching job IDs. It includes scheduled delays. Missing pairs leave gaps. Check the queue backend or Horizon for live queue depth.
+
+- High wait with short execution times can indicate a worker shortage or deliberate delays.
+- Long execution times with normal wait point to work inside the job.
+- Rising retries or failures warrant a look at the job's exceptions before increasing concurrency.
+
+## Possible memory leaks
+
+The client supplies a worker ID for monitored Laravel Octane applications. LaraOwl groups memory readings by server, deployment and worker. It splits that worker's latest 30 requests into three groups of ten. A warning appears when each average is higher than the previous one and the last average exceeds the first by at least **4 MiB**.
+
+A growing cache or a change in payload size can produce the same pattern. Confirm persistent growth with a profiler. Short-lived workers and applications without worker IDs may have no results. The LaraOwl server itself can run FrankenPHP Classic throughout.
+
+## Automated anomaly detection
+
+**Latency anomalies** compares the average duration of the ten latest arrivals for an endpoint with the preceding twenty. The recent average must both double and increase by at least 100 ms. For a baseline of 80 ms, the threshold is 180 ms. Doubling to 160 ms adds only 80 ms, so it does not trigger a finding.
+
+The page calculates findings on demand. To also scan for latency and worker memory anomalies in the background, set this on the **LaraOwl server**.
+
+```dotenv
+LARAOWL_SCAN_ANOMALIES=true
+```
+
+The scheduled scan defaults to off. With Docker, apply the setting and run a one-time check from the server checkout.
+
+```bash
+docker compose up -d --wait app schedule-worker
+docker compose exec app php artisan laraowl:scan-anomalies
+```
+
+For a native installation, refresh your configuration, keep the [scheduler running](/installation#required-background-processes) and run `php artisan laraowl:scan-anomalies` for a manual check.
+
+The scheduler checks every minute for projects with a request in the last five minutes. It writes **LaraOwl performance anomaly** warnings to the server log. A shared persistent cache suppresses repeats for 15 minutes per project and affected endpoint or worker. The scanner does not send notifications through project alert channels.

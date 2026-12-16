@@ -1,5 +1,5 @@
 ---
-title: "Updating LaraOwl"
+title: "Updating"
 description: "Safely upgrade your LaraOwl server to the latest version."
 ---
 
@@ -99,36 +99,33 @@ For a bare-metal / Composer deployment, update the code, dependencies, database,
 
 ## Docker install
 
-For a Docker deployment, pull the latest code, rebuild the image, and recreate the containers. Because the app, worker, scheduler, and Reverb all share the same image, rebuilding once updates every service.
+The Docker stack uses FrankenPHP Classic. Back up your database, storage and `.env` before updating. Keep the same application key, database credentials and volumes.
+
+### Upgrading from an older Docker stack
+
+- Remove obsolete web runtime and worker settings from the server environment. Leave your monitored applications' client settings in place.
+- If you used Bitnami Redis, drain the queues and back up Redis before changing images. Check data format compatibility and volume ownership before starting the replacement service.
+- If you used Alpine, verify that the Debian container's `www-data` user (UID 33) can write to your storage volume.
+
+### Rebuild and verify
 
 <Steps>
-  <Step title="Pull the latest code">
-    ```bash
-    cd laraowl
-    git pull origin main
-    ```
-
-    <Info>
-      If you deploy from a prebuilt image registry instead of building locally, pull the new image directly with `docker compose pull` and skip the `--build` flag in the next step.
-    </Info>
-  </Step>
-  <Step title="Rebuild and restart the containers">
-    ```bash
-    docker compose up -d --build
-    ```
-
-    Compose rebuilds the image and recreates only the containers that changed, restarting the app, Horizon worker, scheduler, and Reverb with the new code.
-  </Step>
-  <Step title="Run database migrations">
-    Migrations do not run automatically on rebuild. Apply them inside the app container:
+  <Step title="Update the checkout and build">
+    Rebuild both images to include updated assets and any changes to `VITE_` values.
 
     ```bash
-    docker compose exec app php artisan migrate --force
+    git pull --ff-only
+    docker compose build app caddy
+    docker compose up -d --wait
     ```
   </Step>
-  <Step title="Clear cached state">
+  <Step title="Verify startup">
+    The app runs pending migrations and caches configuration at startup.
+
     ```bash
-    docker compose exec app php artisan optimize:clear
+    docker compose ps
+    docker compose exec app php artisan migrate:status
+    docker compose exec app php artisan horizon:status
     ```
   </Step>
 </Steps>

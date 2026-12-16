@@ -20,7 +20,7 @@ There are two supported ways to run the LaraOwl server. Choose the one that fits
 
 ## Docker
 
-The repository includes a production-ready `docker/Dockerfile` and `docker-compose.yaml`. The Compose stack runs every service LaraOwl needs: the web app, a Horizon queue worker, a schedule worker, the Reverb WebSocket server, PostgreSQL, Redis, and a Caddy reverse proxy that provisions and renews SSL certificates automatically.
+Docker runs **FrankenPHP Classic** on PHP 8.4. Laravel boots for each HTTP request. Horizon, the scheduler, Reverb, Redis and the database run in separate containers. Caddy handles HTTPS, serves uploads and forwards WebSocket traffic to Reverb.
 
 <Steps>
   <Step title="Clone the repository">
@@ -33,10 +33,10 @@ The repository includes a production-ready `docker/Dockerfile` and `docker-compo
     Copy the production template and edit it:
 
     ```bash
-    cp .env.prod .env
+    cp -n .env.production.example .env
     ```
 
-    Update at least the following values in `.env`:
+    Run `openssl rand -base64 32` once. Set `APP_KEY` to `base64:` followed by the result. Keep the same key on upgrades. Configure these values in `.env`.
 
     ```dotenv
     APP_URL=https://your-production-domain.com
@@ -53,7 +53,7 @@ The repository includes a production-ready `docker/Dockerfile` and `docker-compo
     ```
 
     <Info>
-      The Compose file already wires the internal service hostnames (`db`, `redis`, `reverb`). You only need to change these if you customize the stack.
+      Keep the service names `db`, `redis` and `reverb`. PostgreSQL is the default. For MySQL, [configure the Compose override](/configuration#mysql-with-docker) before starting the stack.
     </Info>
   </Step>
   <Step title="Point your DNS">
@@ -62,33 +62,43 @@ The repository includes a production-ready `docker/Dockerfile` and `docker-compo
     - `your-production-domain.com` — the dashboard
     - `ws.your-production-domain.com` — the Reverb WebSocket server
 
-    Caddy fetches and renews SSL certificates for both automatically.
+    Expose only Caddy on ports 80 and 443. Caddy obtains and renews certificates for both domains.
   </Step>
   <Step title="Build and start the stack">
     ```bash
-    docker compose up -d --build
+    docker compose config --quiet
+    docker compose build app caddy
+    docker compose up -d --wait
     ```
 
-    The application key is generated and migrations run on first boot. Your server will be available at `https://your-production-domain.com`.
-  </Step>
-  <Step title="Create the first admin user">
-    Registration is disabled by default. Open a shell in the app container and create an admin account via Tinker:
+    The app applies pending migrations at startup. Replace the example domain with yours and check the services.
 
     ```bash
-    docker compose exec -ti app /bin/bash
-    php artisan tinker
+    docker compose ps
+    docker compose exec app php artisan horizon:status
+    curl -fsS https://your-production-domain.com/up
     ```
+
+    If startup fails, run `docker compose logs --tail 100 app caddy horizon db redis`.
+  </Step>
+  <Step title="Create the first admin user">
+    Registration is disabled by default. On a fresh installation, run Tinker from the server checkout.
+
+    ```bash
+    docker compose exec app php artisan tinker
+    ```
+
+    Replace the example address with your own. Enter a unique password at the hidden prompt. Laravel hashes the password when saving the user.
 
     ```php
-    App\Models\User::updateOrCreate(
-        ['email' => 'admin@laraowl.com'],
-        ['name' => 'Admin', 'password' => bcrypt('changeme')]
-    );
+    App\Models\User::create([
+        'name' => 'Admin',
+        'email' => 'admin@example.com',
+        'password' => Laravel\Prompts\password('New password', required: true),
+    ]);
     ```
 
-    <Warning>
-      Change the password immediately after your first login.
-    </Warning>
+    Exit Tinker and [sign in](/quickstart). The first account is the instance operator.
   </Step>
 </Steps>
 
@@ -126,12 +136,34 @@ Install LaraOwl directly onto your own PHP and database stack. With this method 
     npm run build
     ```
   </Step>
-  <Step title="Serve the application">
+  <Step title="Create the first account">
+    If registration is disabled, run `php artisan tinker` in the application directory. Use the same account creation example shown in the [Docker instructions](#docker).
+  </Step>
+  <Step title="Preview locally">
     ```bash
     php artisan serve
     ```
   </Step>
 </Steps>
+
+### FrankenPHP Classic in production
+
+For a production checkout, run `composer install --no-dev --optimize-autoloader` and `php artisan migrate --force` after configuring your environment. Install FrankenPHP with the [required PHP extensions](/server-requirements#required-php-extensions). Serve only the `public` directory. Adjust the domains and project path in this `Caddyfile`.
+
+```caddyfile
+{
+    frankenphp
+}
+monitor.example.com {
+    root * /srv/laraowl/public
+    php_server
+}
+ws.monitor.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+Run `frankenphp run --config Caddyfile` from the project root under a process manager. The example assumes Reverb listens on port 8080 on the same host.
 
 ### Required background processes
 

@@ -1,33 +1,14 @@
-> **First-time setup**: Customize this file for your project. Prompt the user to customize this file for their project.
-> For Mintlify product knowledge (components, configuration, writing standards),
-> install the Mintlify skill: `npx skills add https://mintlify.com/docs`
+# LaraOwl documentation
 
-# Documentation project instructions
+Use Mintlify MDX with YAML frontmatter. Keep navigation in `docs.json`. Use site-relative links without the file extension.
 
-## About this project
+## Writing style
 
-- This is a documentation site built on [Mintlify](https://mintlify.com)
-- Pages are MDX files with YAML frontmatter
-- Configuration lives in `docs.json`
-- Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
-- Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
+- Use active voice, second person and sentence case headings.
+- Use bold for interface labels and code formatting for paths, settings and commands.
+- Say whether a command runs on the LaraOwl server or in a monitored Laravel application.
+- Keep the quick start short. Link to the page that owns each configuration example.
 
-## Terminology
+## Review
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
-
-## Style preferences
-
-{/* Add any project-specific style rules below */}
-
-- Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
-- Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
-
-## Content boundaries
-
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+Check settings and defaults against the relevant code. Describe the limits of sampled data and distinguish suspected issues from confirmed causes. Use placeholders for tokens and credentials. Check internal links and navigation after moving a page.

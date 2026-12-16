@@ -1,72 +1,42 @@
 ---
 title: "Introduction"
-description: "Self-hosted, full-stack monitoring for Laravel applications."
+description: "Monitor Laravel applications on your own infrastructure with LaraOwl."
 ---
 
 <Frame>
   <img src="/images/banner.png" alt="LaraOwl — Application Monitoring for Laravel" />
 </Frame>
 
-LaraOwl is an open-source, **self-hosted** monitoring platform built specifically for Laravel applications. You deploy it on your own infrastructure, point your apps at it, and get real-time observability across requests, exceptions, queries, jobs, and more — without your telemetry ever leaving your servers.
-
-Drop a single Composer package into any Laravel app, connect it to your LaraOwl server, and start capturing data in minutes.
-
-## Why LaraOwl?
+LaraOwl is an open-source, self-hosted monitoring platform for Laravel. Install the server once, then connect each application with the [Laravel client](/client). Organize projects by team, invite members and manage access, API tokens, integrations and retention per project.
 
 <CardGroup cols={2}>
-  <Card title="Self-hosted" icon="server">
-    Your data stays on your infrastructure. No third-party SaaS, no data egress, full ownership.
+  <Card title="Install the server" icon="download" href="/installation">
+    Deploy with Docker or Composer.
   </Card>
-  <Card title="Cost-effective" icon="piggy-bank">
-    No per-seat or per-event pricing. Run it on hardware you already have and monitor unlimited projects.
-  </Card>
-  <Card title="Real-time" icon="bolt">
-    Live dashboards over WebSockets (Laravel Reverb). No page refresh needed to see new events.
-  </Card>
-  <Card title="Laravel-native" icon="layer-group">
-    Purpose-built for Laravel — requests, jobs, queues, scheduled tasks, and Artisan commands out of the box.
+  <Card title="Connect your first app" icon="rocket" href="/quickstart">
+    Create a project and verify your first request.
   </Card>
 </CardGroup>
 
-## Key features
+## What you can monitor
 
-- **Full-stack observability** — requests, exceptions, database queries (with slow-query and N+1 detection), jobs, queues, commands, scheduled tasks, cache events, mail, notifications, outgoing HTTP calls, and centralized logs.
-- **Real-time performance dashboard** — interactive time-series charts with flexible filters (1h, 24h, 7d, 14d, 30d, or custom ranges).
-- **Real-time alerts** — route notifications to Slack, Discord, Telegram, email, or any webhook when a new exception appears, latency spikes, uptime drops, or a heartbeat stops reporting.
-- **Uptime & heartbeat monitoring** — automatic health checks and cron/scheduled-task check-ins with instant down alerts.
-- **Security & threat detection** — built-in WAF analysis (SQL injection, XSS, path traversal, and more) with risk scoring, plus optional Cloudflare firewall management.
-- **Multi-tenant** — organize work into teams and projects, each with its own settings, API tokens, integrations, and data-retention policy.
-- **Asynchronous ingestion** — incoming data is queued immediately for zero-latency API responses; processing and broadcasting happen in the background.
+| Question | Where to look |
+| --- | --- |
+| Which requests failed? | Use the [dashboard](/dashboard) to inspect HTTP status codes, grouped exceptions, stack traces and searchable logs. |
+| Why is an endpoint slow? | Open [Performance Insights](/performance-insights) for stage timings, slow queries, possible N+1 patterns and distributed traces. |
+| Who was affected? | Compare guest and authenticated traffic, then inspect individual users' request history and errors. |
+| Is background work healthy? | Review job retries, queue wait times, scheduled tasks, Artisan commands and missed heartbeats. |
+| Which dependencies are involved? | Check outgoing HTTP calls, cache hits and misses, mail and notification activity. |
+| Did a release change performance? | Compare deployment latency and errors, then inspect memory trends for persistent workers. |
 
-## How it works
+## Respond to problems
 
-```
-┌──────────────────┐      HTTPS POST /api/ingest      ┌──────────────────────┐
-│  Your Laravel    │  ──────────────────────────────▶ │   LaraOwl Server     │
-│  application     │       (API token auth)           │  Queue → Process →   │
-│  laraowl/client  │                                  │  Store → Broadcast   │
-└──────────────────┘                                  └──────────────────────┘
-```
+- Set project thresholds for requests, queries, jobs and commands. Configure [alerts and integrations](/alerts) for exceptions, slow operations, downtime and missed check-ins.
+- Track availability with scheduled uptime checks. Use heartbeat intervals to detect when a scheduled task stops reporting.
+- Review [security events](/security) and manage Cloudflare firewall rules when you enable that integration.
 
-1. The **client package** hooks into Laravel's container and captures telemetry (requests, exceptions, queries, jobs, and more).
-2. Data is sent via authenticated HTTP `POST` to the server's `/api/ingest` endpoint.
-3. The server **queues the payload immediately** and responds `200 OK` with zero processing delay.
-4. A **queue worker** stores the records, groups issues, runs security analysis, and evaluates alert thresholds.
-5. A **WebSocket event** is broadcast so the dashboard updates in real time.
+## How data reaches the dashboard
 
-## Get started
+The client sends batches over authenticated HTTP. With the default Docker setup, Redis holds the jobs while Horizon workers store events, group issues and evaluate alerts. Reverb delivers live updates. The scheduler prunes old data daily according to each project's retention settings.
 
-<CardGroup cols={2}>
-  <Card title="Server requirements" icon="list-check" href="/server-requirements">
-    Check PHP, extension, and database requirements before you install.
-  </Card>
-  <Card title="Installation" icon="download" href="/installation">
-    Install the LaraOwl server via Docker or Composer.
-  </Card>
-  <Card title="Configuration" icon="gear" href="/configuration">
-    Configure your environment, database, and Reverb credentials.
-  </Card>
-  <Card title="Getting started" icon="rocket" href="/quickstart">
-    Create your first account, project, and connect an app.
-  </Card>
-</CardGroup>
+See [Architecture](/architecture) for the data flow and [Configuration](/configuration) for server settings.
