@@ -7,7 +7,7 @@ Start with a [running LaraOwl server](/installation) and an account you can sign
 
 <Steps>
   <Step title="Create a project">
-    Sign in, create or select a team, then choose **New Project**. Open **Project Settings → API Keys** and copy the project token.
+    Sign in, create or select a team, then choose **New Application** in the workspace menu. As an owner or administrator, [create an ingestion key](/ingestion#create-and-rotate-an-ingestion-key) and copy it before closing the dialog.
   </Step>
   <Step title="Connect the Laravel application">
     From the application you want to monitor, run these commands.
@@ -17,7 +17,7 @@ Start with a [running LaraOwl server](/installation) and an account you can sign
     php artisan laraowl:install
     ```
 
-    Enter the LaraOwl server URL and the token when prompted. For manual configuration and log forwarding, see [Client integration](/client).
+    Enter the LaraOwl server URL and the ingestion key when prompted. For manual configuration and log forwarding, see [Client integration](/client).
   </Step>
   <Step title="Verify a request">
     Visit a route in your application. Open **Requests** in the project's [dashboard](/dashboard) and look for that route and its status code. If it does not appear, [check the ingestion pipeline](/troubleshooting#data-isnt-showing-up-in-the-dashboard).

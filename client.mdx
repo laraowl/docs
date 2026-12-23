@@ -3,10 +3,10 @@ title: "Client integration"
 description: "Connect a Laravel application to your LaraOwl server."
 ---
 
-To monitor an application, install the `laraowl/client` package into it and point it at your LaraOwl server. Once connected, the app immediately begins streaming telemetry — requests, exceptions, queries, jobs, and more.
+To monitor an application, install the `laraowl/client` package into it and point it at your LaraOwl server. The client captures requests, exceptions, queries and jobs as the application handles traffic.
 
 <Note>
-  You need a running LaraOwl server and a **project API token** first. Create a project and copy its token from **Project Settings → API Keys**. See [Getting started](/quickstart).
+  Start with a [running server and a project](/quickstart). Ask a team owner or administrator to [create an ingestion key](/ingestion#create-and-rotate-an-ingestion-key).
 </Note>
 
 ## 1. Install the client package
@@ -29,16 +29,16 @@ Or add the values manually to the application's `.env`:
 
 ```dotenv
 LARAOWL_SERVER_URL=https://your-laraowl-server.com
-LARAOWL_TOKEN=your_project_api_token
+LARAOWL_TOKEN=your_project_ingestion_key
 ```
 
 | Variable | Description |
 |---|---|
-| `LARAOWL_SERVER_URL` | The base URL of your LaraOwl server. |
-| `LARAOWL_TOKEN` | The API token for the project this app reports to. Found in **Project Settings → API Keys**. |
+| `LARAOWL_SERVER_URL` | The final base URL of your LaraOwl server. The client does not follow redirects. |
+| `LARAOWL_TOKEN` | The project ingestion key. Save it when you create it. |
 
 <Warning>
-  The API token maps each application to one project. Use separate project tokens to isolate unrelated applications. For a shared service trace, see [Distributed tracing](/performance-insights#distributed-tracing).
+  Each key identifies one project. Keep unrelated applications in separate projects. For a shared service trace, see [Distributed tracing](/performance-insights#distributed-tracing).
 </Warning>
 
 ## 3. Optional: forward application logs
@@ -52,6 +52,39 @@ LOG_STACK=single,laraowl
 
 This example keeps the local `single` channel. If you already use other channels, append `laraowl` to that list. Keep `stack` out of its own channel list to avoid a circular reference.
 
+## Queue delivery
+
+By default the monitored application sends each buffered batch over HTTP synchronously. To move regular sends to a worker, configure the monitored application's `.env`. Some urgent events still use synchronous delivery.
+
+```dotenv
+LARAOWL_QUEUE_CONNECTION=redis
+LARAOWL_QUEUE=telemetry
+LARAOWL_QUEUE_DELAY=0
+LARAOWL_QUEUE_RETRY=false
+```
+
+Run the matching worker in the **monitored Laravel application**. For the example above, use `php artisan queue:work redis --queue=telemetry`. The client excludes its own delivery jobs from telemetry.
+
+| Variable | Default | What it controls |
+| --- | --- | --- |
+| `LARAOWL_QUEUE_CONNECTION` | Empty | Select an asynchronous connection to enable queued delivery. |
+| `LARAOWL_QUEUE` | Empty | Use the connection's default queue unless you specify a name. |
+| `LARAOWL_QUEUE_DELAY` | `0` | Seconds before the first delivery attempt. |
+| `LARAOWL_QUEUE_RETRY` | `false` | Retry transient delivery failures on asynchronous workers. |
+
+Enable retries only after every server node supports [batch receipts](/ingestion#retry-a-delivery). Refresh cached configuration and restart workers. New queued batches keep the same UUID across at most three attempts. Connection failures, HTTP 408, 429 and 5xx responses trigger retries after 5 and 30 seconds. With retries enabled, other unsuccessful responses or exhausted attempts fail the job. Synchronous sends make one attempt.
+
+## Mask sensitive data
+
+The HTTP client masks common credentials before queuing and sending records, including encoded request headers and log context. In the monitored application, include the default names when you add your own fields and headers.
+
+```dotenv
+LARAOWL_REDACT_FIELDS=_token,password,password_confirmation,customer_pin
+LARAOWL_REDACT_HEADERS=Authorization,Cookie,Proxy-Authorization,X-XSRF-TOKEN,X-Partner-Key
+```
+
+Keep sensitive values out of messages, SQL and custom telemetry. These settings affect new captures only. Review the [server limits and masking settings](/configuration#telemetry-limits) as well.
+
 ## Sampling and metadata
 
 Set these optional variables in the monitored application's `.env`. Refresh cached configuration and restart persistent workers after changes.
@@ -62,6 +95,8 @@ Set these optional variables in the monitored application's `.env`. Refresh cach
 | `LARAOWL_KEEP_HTTP_ERRORS` | With partial sampling, keep requests returning HTTP 400 or higher. |
 | `LARAOWL_KEEP_SLOW_MS` | With partial sampling, keep requests at or above this duration in milliseconds. The default of `0` disables this rule. |
 | `LARAOWL_DEPLOY` | Release identifier for deployment comparisons. |
+| `LARAOWL_SERVICE_NAME` | Service name shared by replicas, for example `orders`. |
+| `LARAOWL_ENVIRONMENT` | Environment label, for example `stage` or `production`. |
 | `LARAOWL_SERVER_NAME` | Service instance name. Defaults to the hostname. |
 
 See [Performance Insights](/performance-insights) for trace propagation, queue health and per-worker memory trends.
@@ -76,4 +111,4 @@ Generate some traffic by hitting a few routes, then open the project dashboard. 
 
 ## What happens next
 
-The client posts batches to `/api/ingest` over authenticated HTTP. The server queues them for processing. See [Architecture](/architecture) for delivery and queue behavior.
+The client sends batches to `POST /api/records`. See [Architecture](/architecture) for server processing. For business transitions that need separate delivery, see [Buffer events in Laravel](/flows#buffer-events-in-laravel).

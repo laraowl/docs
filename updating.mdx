@@ -4,7 +4,7 @@ description: "Safely upgrade your LaraOwl server to the latest version."
 ---
 
 <Note>
-  Run the server migrations before starting updated workers. The alert inbox needs the project notices and read receipts tables. Restart workers after deploying the code. Update the monitored application's client separately to send [custom events](/explore#custom-events).
+  Run server migrations before switching traffic to the new code and restarting workers. The inbox, receipts, ingestion keys, trace columns and Flows depend on these migrations. Allow time and disk space for new indexes on large tables. Enable [client retries](/client#queue-delivery) only after all server nodes support receipts.
 </Note>
 
 Keep LaraOwl current to receive new features, security patches, and bug fixes. The process differs slightly between Docker and Composer installs. Follow the one that matches how you deployed.
@@ -133,6 +133,20 @@ The Docker stack uses FrankenPHP Classic. Back up your database, storage and `.e
     ```
   </Step>
 </Steps>
+
+## Update monitored applications
+
+Upgrade the Laravel client separately after the server rollout. If you published `config/laraowl.php`, merge the new settings into your copy before enabling [queued retries](/client#queue-delivery), trace propagation or the [Flow spool](/flows#buffer-events-in-laravel). Running `php artisan laraowl:install` again in a monitored application overwrites the published configuration. Refresh the configuration cache and restart long-running application workers.
+
+## Index historical traces
+
+New records populate trace columns on ingestion. For existing records, run this optional command on the **LaraOwl server**. Replace `42` with the numeric project ID.
+
+```bash
+php artisan laraowl:backfill-traces 42 --after=0 --limit=500
+```
+
+Use the printed record ID as the next `--after` value. Stop when the value stops advancing. Each pass updates up to 500 records without firing alerts or incrementing rollups. Monitor database load between passes.
 
 ## After updating
 

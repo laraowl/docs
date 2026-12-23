@@ -1,79 +1,42 @@
 ---
 title: "Architecture"
-description: "How data flows from your application to the LaraOwl dashboard."
+description: "Follow a telemetry batch from a monitored application to the dashboard."
 ---
 
-LaraOwl is split into two parts: the **client package** that lives inside each monitored Laravel application, and the **server** that ingests, stores, and visualizes the data. They communicate over authenticated HTTP. The Docker stack processes incoming batches through Redis and Horizon.
-
-## Overview
-
-```
-┌──────────────────┐         HTTPS POST          ┌──────────────────────┐
-│  Your Laravel    │  ──────────────────────────▶ │  LaraOwl Server      │
-│  Application     │     /api/ingest              │                      │
-│                  │     (API Token Auth)         │  ┌────────────────┐  │
-│  laraowl/client  │                              │  │ IngestController│  │
-│  package         │                              │  └───────┬────────┘  │
-└──────────────────┘                              │          │           │
-                                                  │    Queue Dispatch    │
-                                                  │          │           │
-                                                  │  ┌───────▼────────┐  │
-                                                  │  │ ProcessIngested │  │
-                                                  │  │ Records (Job)  │  │
-                                                  │  └───────┬────────┘  │
-                                                  │          │           │
-                                                  │  ┌───────▼────────┐  │
-                                                  │  │ IngestService   │  │
-                                                  │  │ • Store records │  │
-                                                  │  │ • Group issues  │  │
-                                                  │  │ • Check threats │  │
-                                                  │  │ • Fire alerts   │  │
-                                                  │  └───────┬────────┘  │
-                                                  │          │           │
-                                                  │    WebSocket Push    │
-                                                  │    (Reverb)          │
-                                                  │          │           │
-                                                  │  ┌───────▼────────┐  │
-                                                  │  │ React Dashboard │  │
-                                                  │  │ (Inertia + SSR) │  │
-                                                  │  └────────────────┘  │
-                                                  └──────────────────────┘
-```
+The [Laravel client](/client) captures telemetry in your application. The LaraOwl server validates incoming records, stores them in SQL and updates the dashboard. You can queue the client HTTP request and the server processing independently.
 
 ## Data flow
 
-<Steps>
-  <Step title="Capture">
-    The **client package** hooks into Laravel's service container and captures requests, exceptions, queries, jobs, commands, and more from the monitored application.
-  </Step>
-  <Step title="Send">
-    Captured data is sent via authenticated HTTP `POST` to the server's `/api/ingest` endpoint, using the project's API token.
-  </Step>
-  <Step title="Queue">
-    With a background queue, the server returns `200 OK` after dispatch. The job may still be waiting to run.
-  </Step>
-  <Step title="Process">
-    A **queue worker** picks up the `ProcessIngestedRecords` job. The `IngestService` stores the records, calculates fingerprints to group related issues, runs security analysis, and evaluates alert thresholds.
-  </Step>
-  <Step title="Broadcast">
-    A **WebSocket event** (`ProjectDataIngested`) is broadcast over Reverb so the React dashboard updates in real time — no refresh required.
-  </Step>
-</Steps>
+```mermaid
+flowchart TD
+    A[Laravel client] --> B[Native intake]
+    C[OTLP exporter] --> D[Trace receiver]
+    B --> E[Validate and mask records]
+    D --> E
+    E -->|Async| F[(SQL inbox)]
+    F -->|Inbox ID| G[Queue worker]
+    G --> H[Ingest transaction]
+    E -->|Sync| H
+    H --> I[(Records, issues and rollups)]
+    H --> J[(SQL outbox)]
+    J --> K[Reverb]
+    J --> L[Alert integrations]
+    K --> M[Dashboard]
+```
 
-## Why asynchronous ingestion matters
+1. The client captures requests, exceptions, queries and other events. It masks sensitive fields before queuing or posting batches to `/api/records`. Other services can use the optional [OTLP receiver](/ingestion#receive-opentelemetry-traces).
+2. The server checks the project key, enforces limits and sanitizes the batch. With an asynchronous queue, `DeliveryInbox` saves the body in SQL before dispatching a `ProcessInbox` job containing only the row ID. With `sync`, the request runs ingestion directly.
+3. `IngestService` checks batch and event receipts. One transaction commits new records, rollups, issues, receipts and outgoing notification work. If processing fails, the transaction rolls back.
+4. After commit, `DeliveryOutbox` sends alerts to integrations and dispatches `ProjectDataIngested` for live updates through Reverb. The scheduler [recovers interrupted deliveries](/ingestion#recover-a-delivery).
 
-The server processes records in background jobs. The client normally sends batches over HTTP from the monitored application. Set `LARAOWL_QUEUE_CONNECTION` in that application to move regular batch delivery to its own queue. Run a worker on the selected connection. Some urgent events still use synchronous HTTP.
+## Choose where to queue work
 
-<Note>
-  This is why a running queue worker is **required** on the server. Without it, ingested payloads are accepted but never processed, and nothing appears in the dashboard. See [Troubleshooting](/troubleshooting#data-isnt-showing-up-in-the-dashboard).
-</Note>
+On the monitored application, [queued delivery](/client#queue-delivery) moves regular HTTP sends to an application worker. On the server, the default Docker stack uses Redis and Horizon. With this setup, HTTP success confirms that the server saved the batch. The dashboard can lag behind while the worker processes it.
 
-## Server components
+[Flows](/flows) use separate event and health endpoints. They track business transitions independently of sampled request records.
 
-| Component | Role |
-|---|---|
-| **IngestController** | Authenticates the API token and queues the incoming payload. |
-| **ProcessIngestedRecords (Job)** | Background job that hands the payload to the ingest service. |
-| **IngestService** | Stores records, groups issues by fingerprint, runs security analysis, and fires alerts. |
-| **Reverb** | WebSocket server that broadcasts `ProjectDataIngested` to connected dashboards. |
-| **React dashboard** | Inertia + SSR frontend that renders the live data. |
+## Extend the server
+
+The Laravel container resolves `TelemetryPolicy` for admission, accounting and cleanup, and `TelemetryStore` for event receipts and trace data. The built-in implementations use the server's SQL database.
+
+A synchronous `TelemetryBatchRecorded` listener runs inside the ingestion transaction. Stage local work on the same database connection. Use `$event->occurrenceId($index)` for a stable project-scoped identifier. Defer calls to external services until after commit so a rollback cannot leave an external side effect.

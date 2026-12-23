@@ -1,0 +1,120 @@
+---
+title: "Flows"
+description: "Track fulfilment across services and distinguish a delayed order from missing telemetry."
+---
+
+Open **Flows** just below **Requests** in the sidebar. Filter by time and status, then select a run to inspect its steps, attempts and links to retained traces. The list uses the start time, or the time LaraOwl first saw the run if the start has not arrived. The page is read-only.
+
+## Understand the timeline
+
+LaraOwl tracks the `fulfilment` definition. Each service reports a confirmed transition. The server accepts events out of order and starts a five-minute deadline at the earliest reported `started` time.
+
+| Step | Service responsible |
+| --- | --- |
+| `started` | `nextjs` |
+| `paid` | `laravel` |
+| `queued` | `laravel` |
+| `prepared` | `python` |
+| `delivered` | `node` |
+
+For example, if the last step is **Queued**, check the Python service. After the deadline, LaraOwl checks whether that service reported healthy telemetry delivery in the last 90 seconds.
+
+| Status | How to investigate |
+| --- | --- |
+| **Start not observed** | A later event arrived first. Check the producer of the start event. |
+| **In progress** | The deadline has not passed. Inspect the next expected step. |
+| **Overdue · unconfirmed** | Delivery of telemetry appears healthy. Check the business system before treating the delay as a failure. |
+| **Telemetry gap** | The next service has stale, missing or unhealthy telemetry. Check its sender and backlog. |
+| **Reported failure** | A service explicitly sent `failed`. Review that service's evidence. |
+| **Conflicting reports** | Both terminal outcomes arrived, or a terminal time predates the start. Verify IDs and clocks. |
+| **Completed** or **Completed late** | Compare the reported delivery time with the deadline. A late report can correct an earlier observation. |
+
+Enable **Flow observation** under **Project Settings → Alert Rules** to forward observations to your [integrations](/alerts). Keep the [server scheduler](/installation#scheduler-cron-entry) running for deadline checks.
+
+## Send an event
+
+Use a server-side process and a [project ingestion key](/ingestion#create-and-rotate-an-ingestion-key). Send JSON to `POST /api/flows/events`. Both Flow endpoints accept up to 16 KiB per request. Keep the definition version in the payload.
+
+This example runs on a sending host with Node.js and the server URL and key in its environment. Call it once for a new test run. To retry, reuse the saved request body.
+
+```js
+import { randomUUID } from 'node:crypto';
+
+const event = {
+  definition: 'fulfilment',
+  version: 1,
+  environment: 'stage',
+  service: 'nextjs',
+  run_id: randomUUID(),
+  event_id: randomUUID(),
+  step: 'started',
+  attempt: 1,
+  occurred_ms: Date.now(),
+};
+
+const body = JSON.stringify(event);
+const response = await fetch(new URL('/api/flows/events', process.env.LARAOWL_SERVER_URL), {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${process.env.LARAOWL_TOKEN}`,
+    'Content-Type': 'application/json',
+  },
+  body,
+  redirect: 'error',
+});
+if (!response.ok) throw new Error(`Flow intake returned ${response.status}`);
+console.log(event.run_id);
+```
+
+- Share the same opaque `run_id`, project and environment across services. Omit customer details. Assign a distinct `event_id` to each transition. Reusing an ID in a run with changed content returns `409`.
+- Use 1–96 ASCII letters, digits, dots, underscores, colons or hyphens for each ID. A run accepts up to 1,000 events. Include `trace_id` or `release` when available.
+- Preserve the original UTC epoch time in milliseconds across retries. The server accepts events up to 30 days old or 60 seconds ahead of its clock. Increase `attempt` for a new business attempt only.
+
+## Report delivery health
+
+Send a separate JSON request to `POST /api/flows/health` using the same key. For example, the Laravel service can send the following object after checking its delivery path.
+
+```js
+const health = {
+  environment: 'stage',
+  service: 'laravel',
+  healthy: true,
+  occurred_ms: Date.now(),
+};
+```
+
+Report health independently of events, for example once a minute. Set `healthy` to `false` if the sender loses evidence. A working application alone does not prove that it can deliver telemetry. Health reports have a separate limit of 120 requests per project per minute. See [server limits and retention](/configuration#telemetry-limits).
+
+## Buffer events in Laravel
+
+For optional local buffering, enable PDO SQLite in the **monitored Laravel application**. Set `LARAOWL_FLOW_SPOOL` to the absolute path of a persistent file outside the web root. Restrict access to the sender and its worker. Use one file per project and environment. This file is independent of your LaraOwl server database.
+
+After a confirmed payment, pass the saved identifiers and original payment time to the client. The spool supplies the definition and version.
+
+```php
+try {
+    $spool = new \Laraowl\Client\FlowSpool(config('laraowl.flow_spool'));
+    $accepted = $spool->append([
+        'environment' => 'stage',
+        'service' => 'laravel',
+        'step' => 'paid',
+        'run_id' => $runId,
+        'event_id' => $eventId,
+        'occurred_ms' => $paidAtMs,
+    ]);
+} catch (\Throwable) {
+    $accepted = false;
+}
+```
+
+Monitor a false return separately. A failed write can also prevent the loss counter from updating. This handoff happens after the payment commits. For atomic capture, first store the event in the payment transaction.
+
+Once the file exists, schedule this command in the monitored Laravel application on each spool host.
+
+```bash
+php artisan laraowl:flows:flush
+```
+
+A pass sends up to 100 events and reports pending, quarantined, retried, rejected and lost counts. It exits with a nonzero status while pending or quarantined work remains. The default capacity is 10,000 entries including quarantine. Transient failures back off for up to eight attempts.
+
+After fixing the delivery problem, run `php artisan laraowl:flows:flush --retry-quarantined` on the same host to reuse the original event IDs. Never repoint the file to another project.

@@ -7,7 +7,7 @@ description: "Monitor Laravel applications on your own infrastructure with LaraO
   <img src="/images/banner.png" alt="LaraOwl — Application Monitoring for Laravel" />
 </Frame>
 
-LaraOwl is an open-source, self-hosted monitoring platform for Laravel. Install the server once, then connect each application with the [Laravel client](/client). Organize projects by team, invite members and manage access, API tokens, integrations and retention per project.
+LaraOwl is an open-source, self-hosted monitoring platform for Laravel. Install the server once, then connect each application with the [Laravel client](/client). Organize projects by team, invite members and manage access, ingestion keys, integrations and retention per project.
 
 <CardGroup cols={2}>
   <Card title="Install the server" icon="download" href="/installation">
@@ -25,6 +25,7 @@ LaraOwl is an open-source, self-hosted monitoring platform for Laravel. Install 
 | Which requests failed? | Use the [dashboard](/dashboard) to inspect HTTP status codes, grouped exceptions, stack traces and searchable logs. |
 | Why is an endpoint slow? | Open [Performance Insights](/performance-insights) for stage timings, slow queries, possible N+1 patterns and distributed traces. |
 | Who was affected? | Compare guest and authenticated traffic, then inspect individual users' request history and errors. |
+| Where did an order stop? | Open [Flows](/flows) to review reported steps, delivery health and business failures. |
 | Is background work healthy? | Review job retries, queue wait times, scheduled tasks, Artisan commands and missed heartbeats. |
 | Which dependencies are involved? | Check outgoing HTTP calls, cache hits and misses, mail and notification activity. |
 | Did a release change performance? | Compare deployment latency and errors, then inspect memory trends for persistent workers. |
@@ -37,6 +38,6 @@ LaraOwl is an open-source, self-hosted monitoring platform for Laravel. Install 
 
 ## How data reaches the dashboard
 
-The client sends batches over authenticated HTTP. With the default Docker setup, Redis holds the jobs while Horizon workers store events, group issues and evaluate alerts. Reverb delivers live updates. The scheduler prunes old data daily according to each project's retention settings.
+The client sends batches over authenticated HTTP. With the default Docker setup, the server saves each sanitized batch in SQL and queues its ID in Redis. Horizon workers store events, group issues and evaluate alerts. Reverb delivers live updates. The scheduler prunes old data daily according to each project's retention settings.
 
 See [Architecture](/architecture) for the data flow and [Configuration](/configuration) for server settings.

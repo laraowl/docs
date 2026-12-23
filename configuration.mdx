@@ -141,4 +141,24 @@ MAIL_FROM_NAME="${APP_NAME}"
 
 ## Monitoring settings
 
-To scan for latency and memory anomalies, follow [Automated anomaly detection](/performance-insights#automated-anomaly-detection). Configure project tokens, sampling and log forwarding in the [monitored application](/client).
+To scan for latency and memory anomalies, follow [Automated anomaly detection](/performance-insights#automated-anomaly-detection). Configure ingestion keys, sampling and log forwarding in the [monitored application](/client).
+
+## Telemetry limits
+
+Set these variables in the **LaraOwl server** environment. Refresh the server configuration and restart long-running workers after changes. Match the reverse proxy request limit to the intended payload size.
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `LARAOWL_INGEST_MAX_BYTES` | `8388608` | 8 MiB per native request or OTLP export. |
+| `LARAOWL_INGEST_MAX_RECORDS` | `1000` | Maximum records or spans per request. |
+| `LARAOWL_INGEST_MAX_DEPTH` | `32` | Native nesting depth, clamped to 2–48. |
+| `LARAOWL_REDACT_FIELDS` | Empty | Additional comma-separated field names to mask before storage. |
+| `LARAOWL_OTLP_TRACES` | `false` | Enable the [HTTP trace receiver](/ingestion#receive-opentelemetry-traces). |
+| `LARAOWL_OTLP_PER_MINUTE` | `120` | Trace exports per project per minute. |
+| `LARAOWL_FLOW_PER_MINUTE` | `600` | Flow events per project per minute. |
+| `LARAOWL_FLOW_RETENTION_DAYS` | `90` | Days of inactivity before cleanup of [runs](/flows) without a scheduled deadline check. |
+| `LARAOWL_QUARANTINE_DAYS` | `7` | Days from creation before cleanup of quarantined inbox or outbox rows. Active deliveries remain eligible for processing. |
+
+The server masks common credential fields in headers, payloads, context, traces and extras before queuing. Remove secrets at the source, especially in free text, SQL, stack frames and custom properties. Changes leave existing records and queued jobs untouched. Configure [client masking](/client#mask-sensitive-data) separately.
+
+Project retention controls raw records. The server cleans up [delivery receipts](/ingestion#retry-a-delivery), quarantined rows and Flow runs independently.

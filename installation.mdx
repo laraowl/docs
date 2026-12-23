@@ -192,7 +192,7 @@ For production, register Laravel's scheduler with cron instead of running `sched
 * * * * * cd /path/to/laraowl && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-This drives uptime checks (every 30 seconds) and the daily data-pruning job.
+The scheduler runs uptime checks every 30 seconds, checks [Flow deadlines](/flows) and [delivery recovery](/ingestion#recover-a-delivery) every minute, cleans up receipts hourly and prunes retained project records daily.
 
 ### Supervisor example
 

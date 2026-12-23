@@ -3,11 +3,13 @@ title: "Search, storage and alerts"
 description: "Explore records, send custom events and manage your alert inbox in a single project."
 ---
 
-Select a team and project in the sidebar. **Global search**, **Storage analytics** and **Custom events** default to the last 24 hours. Choose an hour, a day, seven days or 30 days and submit the filter. Results reflect the records your client sent and your server retained.
+Select a team and project in the sidebar. Use the time filter to narrow the records you want to review. Results reflect the records your client sent and your server retained.
 
 ## Global search
 
-Enter a route fragment, query text, event name, log message or record type. Enter the full trace ID, user key or fingerprint for an exact identifier match. Search uses stored messages and grouped labels. It does not scan arbitrary JSON properties. You can also see up to ten matching issues by title or message, based on when the issue was last seen.
+Select the search icon in the header or press `⌘ K` on macOS or `Ctrl K` on Windows and Linux. The search dialog uses the current project and time range. Use the arrow keys and `Enter` to open a match, or choose **View all results**. Press `Esc` to close the dialog.
+
+Enter a route fragment, query text, event name, log message or record type. Enter the full trace ID, user key or fingerprint for an exact identifier match. Search uses stored messages and grouped labels. It does not scan arbitrary JSON properties. The preview includes up to eight records and three issues. The full results show up to ten issues matching a title or message, based on the last occurrence of the issue.
 
 Select a record to inspect it or select its trace to open [Performance Insights](/performance-insights). Results stay within your current project. Narrow the period on large projects to reduce query time.
 
@@ -37,6 +39,6 @@ The client buffers events with their execution and trace IDs. It skips them whil
 
 ## Alert inbox
 
-Configure [alert rules](/alerts) in the project. An enabled rule adds a notice when it passes its trigger and throttle checks, even without an external integration. Team members with project access can review the same notices. Each member can select **Unread**, **Mark read** or **Mark unread** independently. The LaraOwl server scheduler removes notices older than 30 days.
+Configure [alert rules](/alerts) in the project. An enabled rule adds a notice when it passes its trigger and throttle checks, even without an external integration. Team members with project access can review the same notices. Open the bell in the header and switch between **All** and **Unread**. Choose **Mark as read** on one alert or **Mark all as read**. This changes only your own read status. You cannot mark a read alert as unread. The LaraOwl server scheduler removes notices older than 30 days.
 
 **Notifications** shows Laravel notification activity captured from your application. **Alert inbox** shows LaraOwl alerts.

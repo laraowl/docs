@@ -48,3 +48,17 @@ Configure the connection in **Settings → Cloudflare**, then manage rules from 
 <Note>
   The Cloudflare integration is optional. LaraOwl's threat detection works independently — Cloudflare simply lets you act on findings at the edge.
 </Note>
+
+## Control AI agent access
+
+Use a personal MCP token for the server's `/mcp` endpoint. [Ingestion keys](/ingestion#create-and-rotate-an-ingestion-key) only send data to a project.
+
+Open **Settings → MCP Tokens** and choose **Read only** (the form default) for an agent that inspects telemetry. **Read, comment and update issue status** adds triage access across the teams available to that user. Existing wildcard tokens retain their permissions.
+
+For read-only access from the CLI, run this on the **LaraOwl server** with the intended user's email.
+
+```bash
+php artisan laraowl:mcp-token user@example.com --name=mcp --read-only
+```
+
+The command grants triage access by default if you omit `--read-only`.

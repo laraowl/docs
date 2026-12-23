@@ -23,11 +23,11 @@ docker compose logs -f app horizon reverb
 
 ## Data isn't showing up in the dashboard
 
-Telemetry is processed asynchronously through the queue, so a stopped worker is the most common cause.
+Check which side queues work. The [client worker](/client#queue-delivery) sends batches to the server. An asynchronous server stores the batch before processing it, so HTTP 200 alone does not confirm dashboard visibility.
 
 <AccordionGroup>
   <Accordion title="The queue worker isn't running">
-    Ingested data sits in the queue until a worker processes it. Confirm a worker is active and restart it if not:
+    On an asynchronous LaraOwl server, confirm a worker is listening on the configured queue. If needed, start a server worker.
 
     ```bash
     php artisan queue:work        # or: php artisan horizon
@@ -44,18 +44,17 @@ Telemetry is processed asynchronously through the queue, so a stopped worker is 
 
     Check for firewalls, DNS, or a self-signed certificate blocking the request.
   </Accordion>
-  <Accordion title="The API token is wrong or revoked">
-    A mismatched token causes the server to reject ingestion. Re-copy the token from **Project Settings → API Keys** and confirm `LARAOWL_TOKEN` in the monitored app matches exactly, then clear that app's config cache.
+  <Accordion title="The ingestion key is wrong, expired or revoked">
+    Check the key prefix and expiry in **Project Settings → API Keys**. If you lost the key, [create a replacement](/ingestion#create-and-rotate-an-ingestion-key). Refresh the monitored application configuration and restart its workers.
   </Accordion>
   <Accordion title="Failed jobs are piling up">
-    If ingestion jobs are failing, inspect and retry them:
+    On the LaraOwl server, inspect failed jobs before retrying any work.
 
     ```bash
     php artisan queue:failed
-    php artisan queue:retry all
     ```
 
-    Check `storage/logs/laravel.log` (or the Horizon dashboard) for the underlying exception.
+    Check `storage/logs/laravel.log` or Horizon for the underlying exception. Inspect the [inbox and outbox](/ingestion#recover-a-delivery) separately for quarantined work. Replaying a batch after receipt expiry can duplicate data.
   </Accordion>
 </AccordionGroup>
 
@@ -116,13 +115,13 @@ Real-time updates depend on the Reverb WebSocket server and correct `VITE_` buil
 
 <AccordionGroup>
   <Accordion title="Can I monitor multiple applications with one server?">
-    Yes. Create a separate **project** for each application. Each project gets its own dashboard, API token, alert rules, and retention policy.
+    Yes. Create a separate **project** for each application. Each project gets its own dashboard, ingestion keys, alert rules, and retention policy.
   </Accordion>
   <Accordion title="How do I control how long data is kept?">
     Set a per-project retention policy in **Project Settings** (1, 3, 7, 14, 30, 60, 90 days, or never delete). A daily scheduled job prunes data automatically — make sure the [scheduler](/installation#scheduler-cron-entry) is running.
   </Accordion>
   <Accordion title="Does the client package slow down my application?">
-    Impact is minimal. Captured data is sent to the server, which queues it immediately and responds `200 OK` — all processing and broadcasting happen in the background on the LaraOwl server, not in your app's request lifecycle.
+    The client normally sends batches over HTTP from the monitored application. [Queue delivery](/client#queue-delivery) moves regular sends to a worker. Measure the effect with your own traffic and sampling settings.
   </Accordion>
   <Accordion title="How do I create additional users?">
     Invite team members from within the dashboard (team invitations are sent by email — configure [mail](/configuration#mail-for-alerts-and-team-invitations) first). To create a user from the CLI, use Tinker as shown in the [installation guide](/installation#docker).

@@ -63,7 +63,9 @@ Use a shared LaraOwl project only for services whose telemetry belongs together.
 
 4. Refresh the applications' cached configuration and restart persistent workers. Trigger a request from orders to billing. In **Distributed trace**, match the outgoing **Span** with the receiving **Parent**.
 
-Propagation is opt-in. The client preserves existing headers and accepts version `00` trace parents. Each service makes its own sampling decision. If a span is missing, check sampling, hostnames, project tokens and whether the call used Laravel's HTTP client.
+Set `LARAOWL_SERVICE_NAME` and `LARAOWL_ENVIRONMENT` in each monitored application to distinguish services and environments. For services that export OpenTelemetry spans, configure the [OTLP receiver](/ingestion#receive-opentelemetry-traces).
+
+Propagation is opt-in. The client preserves existing headers and accepts version `00` trace parents. Each service makes its own sampling decision. If a span is missing, check sampling, hostnames, ingestion keys and whether the call used Laravel's HTTP client.
 
 ## Deployment tracking
 
@@ -77,6 +79,8 @@ LARAOWL_SERVER_NAME=orders-01
 Compare **Deployments** rows by request count, 5xx errors and p95. First and last timestamps mark observed requests in the sample. A release without captured traffic has no row. Compare similar traffic mixes before attributing a slowdown to a deployment.
 
 ## Queue health
+
+Each queue attempt has a separate local span. With a propagated producer, you can link the attempt to its producer and identify the preceding attempt by number.
 
 **Queue health** groups events by queue connection and queue name. Review dispatched jobs, attempts, releases, retries, failures and p95 execution time. A retry is an attempt numbered above one.
 

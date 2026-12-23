@@ -1,0 +1,90 @@
+---
+title: "Telemetry ingestion"
+description: "Send native records or OpenTelemetry traces and recover interrupted deliveries."
+---
+
+If you use the [Laravel client](/client), it handles authentication and batching for you. Use this reference when you build another sender or operate the LaraOwl server.
+
+## Create and rotate an ingestion key
+
+As a team owner or administrator, open **Project Settings → API Keys**. Enter a key name, choose an expiry and select **Create key**. The form defaults to 90 days. You can also select 30 days, 365 days or **Never**.
+
+Copy the key while the dialog is open. Later the list shows only its prefix. Keep the key on the sending server. It allows writes to one project. It cannot read records or set the uptime URL. Set that URL in project settings.
+
+1. Create a replacement key before the current key expires.
+2. Update `LARAOWL_TOKEN` in every sender, refresh cached configuration and restart long-running workers.
+3. Check that a new request appears in the intended project. Then select **Revoke** for the old key. Legacy project tokens keep working until you revoke them.
+
+## Send native records
+
+Send uncompressed JSON to `POST /api/records` or `POST /api/ingest`. Use `Authorization: Bearer <ingestion-key>` or `X-Laraowl-Token`. The server accepts a single record, a nonempty array or an object with a `records` property. Supply a record type in `t`. You can omit `v` or set it to `1`. Exceptions also accept versions `2` and `3`.
+
+Run this example on a sending host with the server URL and key in its environment. Use a test project. This creates an example exception that can trigger an alert.
+
+```bash
+curl -i "$LARAOWL_SERVER_URL/api/records" \
+  -H "Authorization: Bearer $LARAOWL_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -H 'X-Laraowl-Batch-Id: 559c0a52-8700-40b6-ac2d-bc200e0296aa' \
+  --data '{"records":[{"t":"exception","v":1,"class":"ExampleException","message":"Delivery check","event_id":"check-42"}]}'
+```
+
+Open **Exceptions** to check the result. If you repeat the example unchanged within the receipt window, expect one occurrence. To test a new occurrence, change both identifiers.
+
+### Retry a delivery
+
+- For an entire batch, generate a UUID once and reuse it in the optional `X-Laraowl-Batch-Id` header. Preserve the content and order of the records. A duplicate pending batch shares the original inbox entry.
+- To regroup records, assign each record a stable top-level `event_id` unique within the project. Use a new batch UUID for the new grouping. Without either identifier the server treats repeated submissions as independent.
+- The scheduler removes batch and event receipts older than 24 hours on its hourly cleanup pass. Replaying older data can create duplicates even when the project still retains the original records.
+
+| HTTP status | What to do |
+| --- | --- |
+| `200` | With a background queue the server has saved the batch. Check the worker for processing progress. With `sync` the server has committed the records. |
+| `401` | Check the project key, expiry and sender configuration. |
+| `409` | Check for changed content under an existing ID. A worker can also detect an event conflict after HTTP acceptance. |
+| `413` | Reduce batch size or count. Check the [server and proxy limits](/configuration#telemetry-limits). |
+| `415` | Remove compression from native requests. |
+| `422` | Check the record structure, nesting depth, version and identifiers. |
+
+## Receive OpenTelemetry traces
+
+Set `LARAOWL_OTLP_TRACES=true` on the LaraOwl server and refresh its configuration. Point an HTTP trace exporter at `https://monitor.example.com/v1/traces` with the same project authentication. This route returns `404` while disabled.
+
+| Setting | Accepted value |
+| --- | --- |
+| Method | `POST` |
+| Content type | `application/x-protobuf` for binary Protobuf or `application/json` for OTLP JSON |
+| Encoding | Uncompressed or `gzip` |
+| JSON fields | Numeric enums, hexadecimal trace and span IDs, Unix timestamps in nanoseconds |
+
+The receiver applies the [size and count limits](/configuration#telemetry-limits) to spans and checks compressed, expanded and normalized sizes. It skips binary values, baggage and selected sensitive attributes such as SQL text. It supports traces over HTTP only. Use a separate receiver for gRPC, logs or metrics.
+
+Inspect `partialSuccess.rejectedSpans` on HTTP 200. Correct the rejected spans without resending accepted ones. Back off on transient errors such as `429` and `503`, respecting `Retry-After`. Look up the trace ID in [Performance Insights](/performance-insights#distributed-tracing).
+
+## Recover a delivery
+
+On the LaraOwl server, run the [scheduler](/installation#scheduler-cron-entry) every minute. Keep a worker listening on the configured asynchronous queue. The scheduler can redispatch unclaimed batches after two minutes and retry pending notifications.
+
+If records or alerts are missing, inspect the relevant table. Run these read-only queries against the LaraOwl database.
+
+```sql
+SELECT id, project_id, attempts, created_at
+FROM delivery_inbox WHERE available_at IS NULL ORDER BY id LIMIT 50;
+
+SELECT id, project_id, attempts, created_at
+FROM delivery_outbox WHERE available_at IS NULL ORDER BY id LIMIT 50;
+```
+
+A null `available_at` indicates quarantine. An inbox conflict can quarantine a batch immediately. Either table can quarantine work after five failed attempts. Check the server logs, fix the cause and review existing receipts or provider history before replaying.
+
+On the LaraOwl server, run the command for the affected row only. Replace the sample ID with the ID from the corresponding query.
+
+```bash
+# Incoming batch
+php artisan laraowl:retry-delivery inbox 42
+
+# Outgoing alert or broadcast
+php artisan laraowl:retry-delivery outbox 73
+```
+
+Check that the scheduler picks up the row and that the expected records or notifications arrive. A provider can receive a duplicate if it accepted a message before the sender crashed. Deduplicate at the destination when needed. The [quarantine retention period](/configuration#telemetry-limits) starts when the row was created.

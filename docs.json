@@ -35,6 +35,7 @@
           "dashboard",
           "performance-insights",
           "explore",
+          "flows",
           "alerts",
           "security"
         ]
@@ -42,7 +43,8 @@
       {
         "group": "Technical Reference",
         "pages": [
-          "architecture"
+          "architecture",
+          "ingestion"
         ]
       },
       {
