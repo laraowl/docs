@@ -14,16 +14,24 @@ Connect one or more channels in **Project Settings → Integrations**:
 | **Slack** | Rich block messages with action buttons |
 | **Discord** | Embedded messages with fields |
 | **Telegram** | Markdown-formatted bot messages |
-| **Email** | Plain-text notifications |
+| **Email** | A configured address for integration alerts |
 | **Webhooks** | JSON payload delivered to any endpoint |
 
 <Info>
   Email alerts and team invitations require a working mailer. Configure SMTP in your `.env` before relying on the email channel — see [Configuration](/configuration#mail-for-alerts-and-team-invitations).
 </Info>
 
+## Project and personal settings
+
+Open **Project Settings → Alerts**. Owners and admins use **Alert Rules** to choose triggers, priority, destinations and escalation. Enable **Email** on a rule to send incident messages to eligible verified members. Use **Schedule** for quiet hours or temporary maintenance. Review **Delivery log** to check what happened to a notification.
+
+In **My Preferences**, choose which project messages reach your verified email address. This does not change another member's settings. A separately configured email integration has its own destination. If your mail app offers one-click unsubscribe, using it stops project alert emails for your membership. You can enable them again in **My Preferences**.
+
+Check **Issues** for grouped errors. Issue numbering starts at 1 for each project. Use the complete project link when sharing an issue. Changes to the exception class, code or source location can split similar failures into separate groups.
+
 ## Alert triggers
 
-Enable the triggers you care about in **Settings → Alert Rules**:
+Enable the triggers you care about in **Project Settings → Alerts → Alert Rules**.
 
 - **New exception detected** — a previously unseen error appears.
 - **High latency / slow performance** — response times degrade.
@@ -33,7 +41,7 @@ Enable the triggers you care about in **Settings → Alert Rules**:
 - **Error spike** — errors exceed a configurable threshold within a configurable window.
 
 <Tip>
-  Enable **throttle control** to collapse repeated notifications during an incident. This prevents alert fatigue when a single failure would otherwise fire hundreds of messages.
+  Repeated observations can share a notification. Compare the occurrence count in **Issues** with the delivery history when investigating a burst.
 </Tip>
 
 ## Performance thresholds
@@ -54,12 +62,12 @@ Configure these in **Settings → Thresholds**.
     In **Project Settings → Integrations**, connect Slack, Discord, Telegram, email, or a webhook.
   </Step>
   <Step title="Enable triggers">
-    In **Settings → Alert Rules**, turn on the triggers relevant to the project (start with new exceptions and uptime down).
+    In **Project Settings → Alerts → Alert Rules**, turn on the triggers relevant to the project (start with new exceptions and uptime down).
   </Step>
   <Step title="Set thresholds">
     In **Settings → Thresholds**, define response-time, query, job, and command budgets.
   </Step>
   <Step title="Tune throttling">
-    Enable throttle control so incidents don't flood your channels.
+    Choose a notification interval and review the project schedule.
   </Step>
 </Steps>

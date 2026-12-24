@@ -29,7 +29,7 @@ For example, if the last step is **Queued**, check the Python service. After the
 | **Conflicting reports** | Both terminal outcomes arrived, or a terminal time predates the start. Verify IDs and clocks. |
 | **Completed** or **Completed late** | Compare the reported delivery time with the deadline. A late report can correct an earlier observation. |
 
-Enable **Flow observation** under **Project Settings → Alert Rules** to forward observations to your [integrations](/alerts). Keep the [server scheduler](/installation#scheduler-cron-entry) running for deadline checks.
+Enable **Flow observation** under **Project Settings → Alerts → Alert Rules** to forward observations to your [integrations](/alerts). Keep the [server scheduler](/installation#scheduler-cron-entry) running for deadline checks.
 
 ## Send an event
 
@@ -115,6 +115,6 @@ Once the file exists, schedule this command in the monitored Laravel application
 php artisan laraowl:flows:flush
 ```
 
-A pass sends up to 100 events and reports pending, quarantined, retried, rejected and lost counts. It exits with a nonzero status while pending or quarantined work remains. The default capacity is 10,000 entries including quarantine. Transient failures back off for up to eight attempts.
+A pass sends up to 100 events and reports pending, quarantined, retried, rejected and lost counts. It exits with a nonzero status while pending or quarantined work remains. The default capacity is 10,000 entries including quarantine. Transient failures back off for up to eight attempts. In the updated SDK this includes an HTTP 404 during a deployment. A persistent 404 usually warrants checking the server URL and routing. Flow requests use the configured ingestion timeout with a minimum of 3 and a maximum of 30 seconds. During a 403 pause, pending evidence stays in the spool. Resume flushing after access returns.
 
 After fixing the delivery problem, run `php artisan laraowl:flows:flush --retry-quarantined` on the same host to reuse the original event IDs. Never repoint the file to another project.

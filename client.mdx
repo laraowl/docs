@@ -72,7 +72,7 @@ Run the matching worker in the **monitored Laravel application**. For the exampl
 | `LARAOWL_QUEUE_DELAY` | `0` | Seconds before the first delivery attempt. |
 | `LARAOWL_QUEUE_RETRY` | `false` | Retry transient delivery failures on asynchronous workers. |
 
-Enable retries only after every server node supports [batch receipts](/ingestion#retry-a-delivery). Refresh cached configuration and restart workers. New queued batches keep the same UUID across at most three attempts. Connection failures, HTTP 408, 429 and 5xx responses trigger retries after 5 and 30 seconds. With retries enabled, other unsuccessful responses or exhausted attempts fail the job. Synchronous sends make one attempt.
+Enable retries only after every server node supports [batch receipts](/ingestion#retry-a-delivery). Refresh cached configuration and restart workers. New queued batches keep the same UUID across at most three attempts. In the updated SDK, connection failures and HTTP 404, 408, 429 and 5xx responses trigger retries after 5 and 30 seconds. HTTP 403 pauses delivery for that endpoint and token. The SDK uses Retry-After in seconds, bounded to 30–900 seconds with a 300-second default. Ordinary batches skipped during this pause are not replayed. The [Flow spool](/flows) keeps pending evidence. With retries enabled, other unsuccessful responses or exhausted attempts fail the job. Synchronous sends make one attempt.
 
 ## Mask sensitive data
 
