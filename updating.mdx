@@ -13,6 +13,14 @@ Keep LaraOwl current to receive new features, security patches, and bug fixes. T
   **Back up your database before every update.** Migrations can alter schema and are not always reversible. Take a full database dump first.
 </Warning>
 
+## Community v1.3.1 and Laravel SDK v1.2.1
+
+On the **LaraOwl server**, back up the database and pause ingestion, queue workers and scheduled tasks before upgrading to v1.3.1. The migrations consolidate alert history and number existing issues from 1 within each project. Pending notification links are updated. Refresh any bookmarks from **Issues** because old numeric links can point to a different issue after the upgrade.
+
+After you complete the server upgrade, check **Project Settings → Alerts** and confirm your [SMTP configuration](/configuration#mail-for-alerts-and-team-invitations). Review **Delivery log** after the next alert.
+
+In each **monitored Laravel application**, update `laraowl/client` to v1.2.1 and restart long-running workers. Review [queue delivery](/client#queue-delivery) for retry and pause behavior.
+
 ## Back up first
 
 Regardless of install method, snapshot your data before upgrading:
