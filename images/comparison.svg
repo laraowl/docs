@@ -1,0 +1,38 @@
+<svg viewBox="0 0 800 290" width="800" height="290" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Release comparison example</title>
+<defs>
+<radialGradient id="sky" cx=".56" cy="0" r=".93">
+<stop stop-color="#1a2039"/>
+<stop offset="1" stop-color="#070918"/>
+</radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+<circle cx="3" cy="3" r="1" fill="#c6d2ff" opacity=".10"/>
+</pattern>
+</defs>
+<rect x="1" y="1" width="798" height="288" rx="18" fill="url(#sky)" stroke="#30354d"/>
+<rect x="1" y="1" width="798" height="288" rx="18" fill="url(#grid)" stroke="none"/>
+<text x="30" y="43" fill="#ffb454" font-size="17" font-weight="600" text-anchor="start" font-family="Menlo,monospace">CHECKOUT   /   STAGING</text>
+<text x="770" y="43" fill="#b4bbd0" font-size="19" font-weight="500" text-anchor="end" font-family="Arial,sans-serif">100 requests per release</text>
+<rect x="31" y="70" width="360" height="196" rx="14" fill="#101426" stroke="#30354d"/>
+<text x="50" y="109" fill="#f5f5fa" font-size="22" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">HTTP 5xx</text>
+<text x="370" y="109" fill="#ff917e" font-size="20" font-weight="600" text-anchor="end" font-family="Arial,sans-serif">+3 pp</text>
+<text x="51" y="151" fill="#b4bbd0" font-size="18" font-weight="500" text-anchor="start" font-family="Menlo,monospace">v2.4.0</text>
+<text x="369" y="151" fill="#b3a6ff" font-size="20" font-weight="600" text-anchor="end" font-family="Arial,sans-serif">1%</text>
+<rect x="51" y="163" width="317" height="10" rx="12" fill="#272b41" stroke="none"/>
+<rect x="51" y="163" width="61" height="10" rx="12" fill="#b3a6ff" stroke="none"/>
+<text x="51" y="210" fill="#b4bbd0" font-size="18" font-weight="500" text-anchor="start" font-family="Menlo,monospace">v2.4.1</text>
+<text x="369" y="210" fill="#ffb454" font-size="20" font-weight="600" text-anchor="end" font-family="Arial,sans-serif">4%</text>
+<rect x="51" y="222" width="317" height="10" rx="12" fill="#272b41" stroke="none"/>
+<rect x="51" y="222" width="244" height="10" rx="12" fill="#ffb454" stroke="none"/>
+<rect x="408" y="70" width="360" height="196" rx="14" fill="#101426" stroke="#30354d"/>
+<text x="427" y="109" fill="#f5f5fa" font-size="22" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">P95 latency</text>
+<text x="747" y="109" fill="#ff917e" font-size="20" font-weight="600" text-anchor="end" font-family="Arial,sans-serif">+40%</text>
+<text x="428" y="151" fill="#b4bbd0" font-size="18" font-weight="500" text-anchor="start" font-family="Menlo,monospace">v2.4.0</text>
+<text x="746" y="151" fill="#b3a6ff" font-size="20" font-weight="600" text-anchor="end" font-family="Arial,sans-serif">200 ms</text>
+<rect x="428" y="163" width="317" height="10" rx="12" fill="#272b41" stroke="none"/>
+<rect x="428" y="163" width="174" height="10" rx="12" fill="#b3a6ff" stroke="none"/>
+<text x="428" y="210" fill="#b4bbd0" font-size="18" font-weight="500" text-anchor="start" font-family="Menlo,monospace">v2.4.1</text>
+<text x="746" y="210" fill="#ffb454" font-size="20" font-weight="600" text-anchor="end" font-family="Arial,sans-serif">280 ms</text>
+<rect x="428" y="222" width="317" height="10" rx="12" fill="#272b41" stroke="none"/>
+<rect x="428" y="222" width="244" height="10" rx="12" fill="#ffb454" stroke="none"/>
+</svg>

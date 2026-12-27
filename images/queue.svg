@@ -1,0 +1,23 @@
+<svg viewBox="0 0 800 220" width="800" height="220" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Time from dispatch to completion</title>
+<defs>
+<radialGradient id="sky" cx=".56" cy="0" r=".93">
+<stop stop-color="#1a2039"/>
+<stop offset="1" stop-color="#070918"/>
+</radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+<circle cx="3" cy="3" r="1" fill="#c6d2ff" opacity=".10"/>
+</pattern>
+</defs>
+<rect x="1" y="1" width="798" height="218" rx="18" fill="url(#sky)" stroke="#30354d"/>
+<rect x="1" y="1" width="798" height="218" rx="18" fill="url(#grid)" stroke="none"/>
+<text x="30" y="40" fill="#ffb454" font-size="17" font-weight="600" text-anchor="start" font-family="Menlo,monospace">QUEUE   /   ORDERS</text>
+<text x="770" y="41" fill="#b4bbd0" font-size="19" font-weight="500" text-anchor="end" font-family="Arial,sans-serif">First attempt</text>
+<text x="30" y="99" fill="#f5f5fa" font-size="21" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">Dispatched</text>
+<text x="566" y="99" fill="#f5f5fa" font-size="21" font-weight="600" text-anchor="middle" font-family="Arial,sans-serif">Started</text>
+<text x="770" y="99" fill="#f5f5fa" font-size="21" font-weight="600" text-anchor="end" font-family="Arial,sans-serif">Finished</text>
+<rect x="32" y="123" width="533" height="19" rx="6" fill="#ffb454" stroke="none"/>
+<rect x="570" y="123" width="198" height="19" rx="6" fill="#6ee7b7" stroke="none"/>
+<text x="295" y="186" fill="#ffd99a" font-size="22" font-weight="600" text-anchor="middle" font-family="Arial,sans-serif">Wait  ·  8 s</text>
+<text x="669" y="186" fill="#6ee7b7" font-size="22" font-weight="600" text-anchor="middle" font-family="Arial,sans-serif">Run  ·  3 s</text>
+</svg>

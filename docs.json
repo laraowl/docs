@@ -3,9 +3,9 @@
   "theme": "mint",
   "name": "LaraOwl",
   "colors": {
-    "primary": "#F59E0B",
-    "light": "#FCD34D",
-    "dark": "#D97706"
+    "primary": "#A4490D",
+    "light": "#FFB454",
+    "dark": "#FFD99A"
   },
   "favicon": "/favicon.png",
   "appearance": {
@@ -14,50 +14,67 @@
   "navigation": {
     "pages": [
       {
-        "group": "Getting Started",
+        "group": "Start here",
+        "icon": "compass",
         "pages": [
           "index",
-          "quickstart"
+          "getting-started/quickstart",
+          "getting-started/projects",
+          "getting-started/cloud"
         ]
       },
       {
-        "group": "Installation",
+        "group": "Connect your app",
+        "icon": "code",
         "pages": [
-          "server-requirements",
-          "installation",
-          "configuration"
+          "sdks/laravel-php",
+          "sdks/laravel-go",
+          "sdks/laravel-rust",
+          "sdks/native-integrations",
+          "sdks/privacy",
+          "sdks/delivery"
         ]
       },
       {
-        "group": "Monitoring",
+        "group": "Investigate",
+        "icon": "magnifying-glass",
         "pages": [
-          "client",
-          "dashboard",
-          "performance-insights",
-          "explore",
-          "flows",
-          "alerts",
-          "security"
+          "investigation/dashboard",
+          "investigation/requests",
+          "investigation/issues",
+          "investigation/performance-insights",
+          "investigation/releases",
+          "investigation/explore"
         ]
       },
       {
-        "group": "Technical Reference",
+        "group": "Monitor operations",
+        "icon": "wave-square",
         "pages": [
-          "architecture",
-          "ingestion"
+          "monitoring/background-work",
+          "monitoring/flows",
+          "monitoring/alerts",
+          "monitoring/security"
         ]
       },
       {
-        "group": "Maintenance",
+        "group": "Self-host LaraOwl",
+        "icon": "server",
         "pages": [
-          "updating",
-          "troubleshooting"
+          "self-hosting/requirements",
+          "self-hosting/installation",
+          "self-hosting/configuration",
+          "self-hosting/updating"
         ]
       },
       {
-        "group": "Community",
+        "group": "Reference",
+        "icon": "book-open",
         "pages": [
-          "contributing"
+          "reference/architecture",
+          "reference/ingestion",
+          "reference/troubleshooting",
+          "reference/contributing"
         ]
       }
     ]
@@ -68,6 +85,10 @@
   },
   "navbar": {
     "links": [
+      {
+        "label": "LaraOwl Cloud",
+        "href": "https://app.laraowl.com"
+      },
       {
         "label": "Issues",
         "href": "https://github.com/laraowl/laraowl/issues"
@@ -90,5 +111,156 @@
       "cursor",
       "vscode"
     ]
-  }
+  },
+  "background": {
+    "color": {
+      "light": "#FCFCFF",
+      "dark": "#050714"
+    }
+  },
+  "fonts": {
+    "family": "Geist",
+    "source": "/fonts/geist-latin.woff2",
+    "format": "woff2"
+  },
+  "search": {
+    "prompt": "Search guides, SDKs and settings…"
+  },
+  "redirects": [
+    {
+      "source": "/quickstart",
+      "destination": "/getting-started/quickstart",
+      "permanent": true
+    },
+    {
+      "source": "/projects",
+      "destination": "/getting-started/projects",
+      "permanent": true
+    },
+    {
+      "source": "/cloud",
+      "destination": "/getting-started/cloud",
+      "permanent": true
+    },
+    {
+      "source": "/client",
+      "destination": "/sdks/laravel-php",
+      "permanent": true
+    },
+    {
+      "source": "/laravel-go",
+      "destination": "/sdks/laravel-go",
+      "permanent": true
+    },
+    {
+      "source": "/laravel-rust",
+      "destination": "/sdks/laravel-rust",
+      "permanent": true
+    },
+    {
+      "source": "/native-sdks",
+      "destination": "/sdks/native-integrations",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/sdks/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/delivery",
+      "destination": "/sdks/delivery",
+      "permanent": true
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/investigation/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/requests",
+      "destination": "/investigation/requests",
+      "permanent": true
+    },
+    {
+      "source": "/issues",
+      "destination": "/investigation/issues",
+      "permanent": true
+    },
+    {
+      "source": "/performance-insights",
+      "destination": "/investigation/performance-insights",
+      "permanent": true
+    },
+    {
+      "source": "/releases",
+      "destination": "/investigation/releases",
+      "permanent": true
+    },
+    {
+      "source": "/explore",
+      "destination": "/investigation/explore",
+      "permanent": true
+    },
+    {
+      "source": "/background-work",
+      "destination": "/monitoring/background-work",
+      "permanent": true
+    },
+    {
+      "source": "/flows",
+      "destination": "/monitoring/flows",
+      "permanent": true
+    },
+    {
+      "source": "/alerts",
+      "destination": "/monitoring/alerts",
+      "permanent": true
+    },
+    {
+      "source": "/security",
+      "destination": "/monitoring/security",
+      "permanent": true
+    },
+    {
+      "source": "/server-requirements",
+      "destination": "/self-hosting/requirements",
+      "permanent": true
+    },
+    {
+      "source": "/installation",
+      "destination": "/self-hosting/installation",
+      "permanent": true
+    },
+    {
+      "source": "/configuration",
+      "destination": "/self-hosting/configuration",
+      "permanent": true
+    },
+    {
+      "source": "/updating",
+      "destination": "/self-hosting/updating",
+      "permanent": true
+    },
+    {
+      "source": "/architecture",
+      "destination": "/reference/architecture",
+      "permanent": true
+    },
+    {
+      "source": "/ingestion",
+      "destination": "/reference/ingestion",
+      "permanent": true
+    },
+    {
+      "source": "/troubleshooting",
+      "destination": "/reference/troubleshooting",
+      "permanent": true
+    },
+    {
+      "source": "/contributing",
+      "destination": "/reference/contributing",
+      "permanent": true
+    }
+  ]
 }

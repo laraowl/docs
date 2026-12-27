@@ -3,12 +3,12 @@ title: "Server requirements"
 description: "PHP, extensions, database, and services required to run the LaraOwl server."
 ---
 
-The [Docker deployment](/installation#docker) uses FrankenPHP Classic on PHP 8.4 and requires Compose 2.24.4 or newer. PostgreSQL is the default database. You can also [use MySQL](/configuration#mysql-with-docker).
+The [Docker deployment](/self-hosting/installation#docker) uses FrankenPHP Classic on PHP 8.4 and requires Compose 2.24.4 or newer. PostgreSQL is the default database. You can also [use MySQL](/self-hosting/configuration#mysql-with-docker).
 
 The LaraOwl server is a standard Laravel 13 application. If your environment already runs modern Laravel apps, it will run LaraOwl. The Docker image ships with everything preconfigured — these requirements apply to Composer (bare-metal) installs.
 
 <Note>
-  These requirements are for the **LaraOwl server**. The [client](/client) supports Laravel 10–13 with PHP 8.2 or later and the zlib extension. Your Laravel version may require a newer PHP version. You can monitor applications that use Laravel Octane.
+  These requirements are for the **LaraOwl server**. The [client](/sdks/laravel-php) supports Laravel 10–13 with PHP 8.2 or later and the zlib extension. Your Laravel version may require a newer PHP version. You can monitor applications that use Laravel Octane.
 </Note>
 
 ## PHP

@@ -3,7 +3,7 @@ title: "Telemetry ingestion"
 description: "Send native records or OpenTelemetry traces and recover interrupted deliveries."
 ---
 
-If you use the [Laravel client](/client), it handles authentication and batching for you. Use this reference when you build another sender or operate the LaraOwl server.
+The [PHP](/sdks/laravel-php), [Go](/sdks/laravel-go) and [Rust](/sdks/laravel-rust) SDKs handle authentication and batching. Use this reference when you build another sender or operate the LaraOwl server.
 
 ## Create and rotate an ingestion key
 
@@ -17,7 +17,7 @@ Copy the key while the dialog is open. Later the list shows only its prefix. Kee
 
 ## Send native records
 
-Send uncompressed JSON to `POST /api/records` or `POST /api/ingest`. Use `Authorization: Bearer <ingestion-key>` or `X-Laraowl-Token`. The server accepts a single record, a nonempty array or an object with a `records` property. Supply a record type in `t`. You can omit `v` or set it to `1`. Exceptions also accept versions `2` and `3`.
+For compatibility, send uncompressed JSON to `POST /api/records` or `POST /api/ingest`. Current servers also accept gzip on `POST /api/records` with `Content-Type: application/json` and `Content-Encoding: gzip`. Keep the decoded body within the configured size limit. Use `Authorization: Bearer <ingestion-key>` or `X-Laraowl-Token`. The server accepts a single record, a nonempty array or an object with a `records` property. Supply a record type in `t`. You can omit `v` or set it to `1`. Exceptions also accept versions `2` and `3`.
 
 Run this example on a sending host with the server URL and key in its environment. Use a test project. This creates an example exception that can trigger an alert.
 
@@ -40,11 +40,14 @@ Open **Exceptions** to check the result. If you repeat the example unchanged wit
 | HTTP status | What to do |
 | --- | --- |
 | `200` | With a background queue the server has saved the batch. Check the worker for processing progress. With `sync` the server has committed the records. |
+| `400` | Check JSON and gzip integrity. |
 | `401` | Check the project key, expiry and sender configuration. |
+| `403` | Check project access, [Cloud intake and storage](/getting-started/cloud) before resending. |
 | `409` | Check for changed content under an existing ID. A worker can also detect an event conflict after HTTP acceptance. |
-| `413` | Reduce batch size or count. Check the [server and proxy limits](/configuration#telemetry-limits). |
-| `415` | Remove compression from native requests. |
+| `413` | Reduce batch size or count. Check the [server and proxy limits](/self-hosting/configuration#telemetry-limits). |
+| `415` | Retry with plain JSON and the same batch ID. Check server version, endpoint and content encoding. |
 | `422` | Check the record structure, nesting depth, version and identifiers. |
+| `429` or `5xx` | Back off and respect `Retry-After` when present. Preserve identifiers for retries. |
 
 ## Receive OpenTelemetry traces
 
@@ -57,13 +60,13 @@ Set `LARAOWL_OTLP_TRACES=true` on the LaraOwl server and refresh its configurati
 | Encoding | Uncompressed or `gzip` |
 | JSON fields | Numeric enums, hexadecimal trace and span IDs, Unix timestamps in nanoseconds |
 
-The receiver applies the [size and count limits](/configuration#telemetry-limits) to spans and checks compressed, expanded and normalized sizes. It skips binary values, baggage and selected sensitive attributes such as SQL text. It supports traces over HTTP only. Use a separate receiver for gRPC, logs or metrics.
+The receiver applies the [size and count limits](/self-hosting/configuration#telemetry-limits) to spans and checks compressed, expanded and normalized sizes. It skips binary values, baggage and selected sensitive attributes such as SQL text. It supports traces over HTTP only. Use a separate receiver for gRPC, logs or metrics.
 
-Inspect `partialSuccess.rejectedSpans` on HTTP 200. Correct the rejected spans without resending accepted ones. Back off on transient errors such as `429` and `503`, respecting `Retry-After`. Look up the trace ID in [Performance Insights](/performance-insights#distributed-tracing).
+Inspect `partialSuccess.rejectedSpans` on HTTP 200. Correct the rejected spans without resending accepted ones. Back off on transient errors such as `429` and `503`, respecting `Retry-After`. Look up the trace ID in [Insights](/investigation/performance-insights#distributed-tracing).
 
 ## Recover a delivery
 
-On the LaraOwl server, run the [scheduler](/installation#scheduler-cron-entry) every minute. Keep a worker listening on the configured asynchronous queue. The scheduler can redispatch unclaimed batches after two minutes and retry pending notifications.
+On the LaraOwl server, run the [scheduler](/self-hosting/installation#scheduler-cron-entry) every minute. Keep a worker listening on the configured asynchronous queue. The scheduler can redispatch unclaimed batches after two minutes and retry pending notifications.
 
 If records or alerts are missing, inspect the relevant table. Run these read-only queries against the LaraOwl database.
 
@@ -87,4 +90,4 @@ php artisan laraowl:retry-delivery inbox 42
 php artisan laraowl:retry-delivery outbox 73
 ```
 
-Check that the scheduler picks up the row and that the expected records or notifications arrive. A provider can receive a duplicate if it accepted a message before the sender crashed. Deduplicate at the destination when needed. The [quarantine retention period](/configuration#telemetry-limits) starts when the row was created.
+Check that the scheduler picks up the row and that the expected records or notifications arrive. A provider can receive a duplicate if it accepted a message before the sender crashed. Deduplicate at the destination when needed. The [quarantine retention period](/self-hosting/configuration#telemetry-limits) starts when the row was created.

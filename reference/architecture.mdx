@@ -3,13 +3,13 @@ title: "Architecture"
 description: "Follow a telemetry batch from a monitored application to the dashboard."
 ---
 
-The [Laravel client](/client) captures telemetry in your application. The LaraOwl server validates incoming records, stores them in SQL and updates the dashboard. You can queue the client HTTP request and the server processing independently.
+The [PHP](/sdks/laravel-php), [Go](/sdks/laravel-go) and [Rust](/sdks/laravel-rust) SDKs filter telemetry inside your application. The diagram follows a batch through the Community server. [SDK delivery](/sdks/delivery) and the server processing queue run independently.
 
 ## Data flow
 
 ```mermaid
 flowchart TD
-    A[Laravel client] --> B[Native intake]
+    A[PHP, Go or Rust SDK] --> B[Native intake]
     C[OTLP exporter] --> D[Trace receiver]
     B --> E[Validate and mask records]
     D --> E
@@ -24,16 +24,16 @@ flowchart TD
     K --> M[Dashboard]
 ```
 
-1. The client captures requests, exceptions, queries and other events. It masks sensitive fields before queuing or posting batches to `/api/records`. Other services can use the optional [OTLP receiver](/ingestion#receive-opentelemetry-traces).
+1. The client captures requests, exceptions, queries and other events. It masks sensitive fields before queuing or posting batches to `/api/records`. Other services can use the optional [OTLP receiver](/reference/ingestion#receive-opentelemetry-traces).
 2. The server checks the project key, enforces limits and sanitizes the batch. With an asynchronous queue, `DeliveryInbox` saves the body in SQL before dispatching a `ProcessInbox` job containing only the row ID. With `sync`, the request runs ingestion directly.
 3. `IngestService` checks batch and event receipts. One transaction commits new records, rollups, issues, receipts and outgoing notification work. If processing fails, the transaction rolls back.
-4. After commit, `DeliveryOutbox` sends alerts to integrations and dispatches `ProjectDataIngested` for live updates through Reverb. The scheduler [recovers interrupted deliveries](/ingestion#recover-a-delivery).
+4. After commit, `DeliveryOutbox` sends alerts to integrations and dispatches `ProjectDataIngested` for live updates through Reverb. The scheduler [recovers interrupted deliveries](/reference/ingestion#recover-a-delivery).
 
 ## Choose where to queue work
 
-On the monitored application, [queued delivery](/client#queue-delivery) moves regular HTTP sends to an application worker. On the server, the default Docker stack uses Redis and Horizon. With this setup, HTTP success confirms that the server saved the batch. The dashboard can lag behind while the worker processes it.
+By default, current SDKs manage [background sending](/sdks/delivery). PHP can also delegate regular HTTP sends to [an existing application queue](/sdks/laravel-php#queue-delivery). On the server, the default Docker stack uses Redis and Horizon. With this setup, HTTP success confirms that the server saved the batch. The dashboard can lag behind while the worker processes it.
 
-[Flows](/flows) use separate event and health endpoints. They track business transitions independently of sampled request records.
+[Flows](/monitoring/flows) use separate event and health endpoints. They track business transitions independently of sampled request records.
 
 ## Extend the server
 

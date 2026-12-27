@@ -1,0 +1,51 @@
+---
+title: "Investigate a request"
+sidebarTitle: "Requests and timelines"
+description: "Find the exact request a user reported and interpret its size, memory, headers, timing and event counts."
+---
+
+Imagine a customer says checkout took three seconds. Start with the request they made. An average for the whole site can hide a single slow call.
+
+<Steps>
+  <Step title="Find the execution">
+    Open **Requests**, select the right time range and look for the route and HTTP method. Open the matching occurrence. Check the timestamp, service, environment and status. If you already have a trace ID, use [global search](/investigation/explore#global-search).
+  </Step>
+  <Step title="Locate the longest operation">
+    Read the timeline from left to right. Look for a slow query, repeated queries, a cache miss or an outbound request. Compare a similar successful request to see what changed.
+  </Step>
+  <Step title="Follow the dependency">
+    Follow the trace into the next service. If an exception appears at the same time, inspect its class and the first application frame under [Issues](/investigation/issues).
+  </Step>
+</Steps>
+
+<img className="owl-figure" src="/images/trace.svg" alt="A 3.1 second checkout contains an orders call lasting 3 seconds, an inventory call lasting 2.8 seconds and a 12 millisecond query." />
+
+In this example, the inventory call accounts for most of the checkout time. The visible query takes only 12 ms. Inspect the rest of the inventory handler and its dependencies next. Adding the durations together would count nested work more than once.
+
+## Read the details
+
+| Field | How to interpret it |
+| --- | --- |
+| **Duration** | Time measured by the application. It can differ from the browser's total loading time. |
+| **Request size** and **Response size** | Bytes the SDK could measure. An unknown stream length can leave a blank value. Zero means an observed zero when the SDK supplies it. |
+| **Server** | The instance name or hostname. Use `LARAOWL_SERVER_NAME` for a safe label. Hosted policies may mask the name. |
+| **Peak memory** | PHP reports its allocator peak. Go and Rust report peak process resident memory on Linux and macOS. Concurrent requests share the process peak. |
+| **Runtime** and **Laravel** | PHP version, Go toolchain or Rust compiler, plus the detected framework version. These differ from the [application release](/investigation/releases). |
+| **Headers** | Expand the section to compare request and response metadata. Current SDKs filter to supported content, length, encoding and accept headers. |
+| **Event counts** | Counts for the selected execution, including queries, mail, cache operations, outgoing calls, notifications, queued jobs, exceptions, logs and custom events when recorded. |
+
+## Why can a field be empty?
+
+<AccordionGroup>
+  <Accordion title="I can see a response but no size or headers">
+    A stream may lack a known length. Some responses have no headers from the allowed set. Check `LARAOWL_CAPTURE_HEADERS` and [redaction rules](/sdks/privacy). Avoid buffering a large stream just to measure it.
+  </Accordion>
+  <Accordion title="The event counts differ from the timeline">
+    The counters describe local work. A [distributed trace](/sdks/native-integrations) can include several services. Go and Rust count child operations observed before the parent ends. Sampling, ignored categories, retention and the 200-event trace limit also affect what you see.
+  </Accordion>
+  <Accordion title="Some phases or versions are missing">
+    The framework may omit a phase, a local build may lack module metadata or a binary may omit source files. Native clients can read measured `laraowl.bootstrap`, `laraowl.sending` and `laraowl.terminating` span attributes in microseconds. Leave unmeasured phases unset.
+  </Accordion>
+</AccordionGroup>
+
+For a pattern across many requests, check [endpoint performance](/investigation/performance-insights#endpoint-performance-and-score) and compare the same service across [two releases](/investigation/releases).

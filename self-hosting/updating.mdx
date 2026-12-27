@@ -4,7 +4,7 @@ description: "Safely upgrade your LaraOwl server to the latest version."
 ---
 
 <Note>
-  Run server migrations before switching traffic to the new code and restarting workers. The inbox, receipts, ingestion keys, trace columns and Flows depend on these migrations. Allow time and disk space for new indexes on large tables. Enable [client retries](/client#queue-delivery) only after all server nodes support receipts.
+  Run server migrations before switching traffic to the new code and restarting workers. The inbox, receipts, ingestion keys, trace columns and Flows depend on these migrations. Allow time and disk space for new indexes on large tables. Enable [client retries](/sdks/laravel-php#queue-delivery) only after all server nodes support receipts.
 </Note>
 
 Keep LaraOwl current to receive new features, security patches, and bug fixes. The process differs slightly between Docker and Composer installs. Follow the one that matches how you deployed.
@@ -13,13 +13,19 @@ Keep LaraOwl current to receive new features, security patches, and bug fixes. T
   **Back up your database before every update.** Migrations can alter schema and are not always reversible. Take a full database dump first.
 </Warning>
 
-## Community v1.3.1 and Laravel SDK v1.2.1
+## Upgrading to Community v1.4.0
+
+Follow the server upgrade steps below before connecting the new SDKs. Review the [Community v1.4.0 release notes](https://github.com/laraowl/laraowl/releases/tag/v1.4.0). If you are upgrading from an older version, also review the intervening migrations.
+
+In each monitored service, set `LARAOWL_SERVER_URL` to your Community server before adding a key. Follow the guide for [PHP v1.3.0](/sdks/laravel-php), [Go v0.1.0](/sdks/laravel-go) or [Rust 0.1.0](/sdks/laravel-rust). Restart the service, send a test request and check its service name and version in **Requests**.
+
+## Upgrading to Community v1.3.1
 
 On the **LaraOwl server**, back up the database and pause ingestion, queue workers and scheduled tasks before upgrading to v1.3.1. The migrations consolidate alert history and number existing issues from 1 within each project. Pending notification links are updated. Refresh any bookmarks from **Issues** because old numeric links can point to a different issue after the upgrade.
 
-After you complete the server upgrade, check **Project Settings → Alerts** and confirm your [SMTP configuration](/configuration#mail-for-alerts-and-team-invitations). Review **Delivery log** after the next alert.
+After you complete the server upgrade, check **Project Settings → Alerts** and confirm your [SMTP configuration](/self-hosting/configuration#mail-for-alerts-and-team-invitations). Review **Delivery log** after the next alert.
 
-In each **monitored Laravel application**, update `laraowl/client` to v1.2.1 and restart long-running workers. Review [queue delivery](/client#queue-delivery) for retry and pause behavior.
+If you already use the PHP client, [check your published settings](/sdks/privacy#upgrade-an-existing-php-application) before changing versions. Newer SDK and server features such as **Insights → Releases** require compatible versions on both sides.
 
 ## Back up first
 
@@ -144,7 +150,9 @@ The Docker stack uses FrankenPHP Classic. Back up your database, storage and `.e
 
 ## Update monitored applications
 
-Upgrade the Laravel client separately after the server rollout. If you published `config/laraowl.php`, merge the new settings into your copy before enabling [queued retries](/client#queue-delivery), trace propagation or the [Flow spool](/flows#buffer-events-in-laravel). Running `php artisan laraowl:install` again in a monitored application overwrites the published configuration. Refresh the configuration cache and restart long-running application workers.
+For [Go](/sdks/laravel-go) and [Rust](/sdks/laravel-rust), update the module or crate in each monitored application, review the dependency lock or checksum files, rebuild and restart the service. Verify a new request and its release before continuing to other replicas.
+
+Upgrade the Laravel PHP client separately after the server rollout. If you published `config/laraowl.php`, merge the new settings into your copy before enabling [queued retries](/sdks/laravel-php#queue-delivery), trace propagation or the [Flow spool](/monitoring/flows#buffer-events-in-laravel). Running `php artisan laraowl:install` again in a monitored application overwrites the published configuration. Refresh the configuration cache and restart long-running application workers.
 
 ## Index historical traces
 
@@ -160,4 +168,4 @@ Use the printed record ID as the next `--after` value. Stop when the value stops
 
 - Confirm the dashboard loads and the connection indicator shows real-time updates are live.
 - Send a test event from a monitored app and verify it appears.
-- Check the logs for migration or worker errors — see [Troubleshooting](/troubleshooting).
+- Check the logs for migration or worker errors — see [Troubleshooting](/reference/troubleshooting).

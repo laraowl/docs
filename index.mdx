@@ -1,43 +1,47 @@
 ---
-title: "Introduction"
-description: "Monitor Laravel applications on your own infrastructure with LaraOwl."
+title: "Monitor Laravel with LaraOwl"
+sidebarTitle: "Introduction"
+description: "Connect Laravel PHP, Laravel Go and Laravel Rust to LaraOwl Cloud or your own open-source Community server."
 ---
 
-<Frame>
-  <img src="/images/banner.png" alt="LaraOwl — Application Monitoring for Laravel" />
-</Frame>
-
-LaraOwl is an open-source, self-hosted monitoring platform for Laravel. Install the server once, then connect each application with the [Laravel client](/client). Organize projects by team, invite members and manage access, ingestion keys, integrations and retention per project.
+<img className="owl-figure" src="/images/journey.svg" alt="PHP, Go and Rust services send filtered events to one LaraOwl project. Open a request, follow its trace and investigate an issue." />
 
 <CardGroup cols={2}>
-  <Card title="Install the server" icon="download" href="/installation">
-    Deploy with Docker or Composer.
+  <Card title="See your first request" icon="rocket" href="/getting-started/quickstart">
+    Create a project, connect one app and check the result in Requests.
   </Card>
-  <Card title="Connect your first app" icon="rocket" href="/quickstart">
-    Create a project and verify your first request.
+  <Card title="Run your own server" icon="server" href="/self-hosting/installation">
+    Install Community with Docker or Composer on infrastructure you manage.
   </Card>
 </CardGroup>
 
-## What you can monitor
+## Choose your SDK
 
-| Question | Where to look |
+Install one SDK in each service you want to monitor. You can start with just one language.
+
+<CardGroup cols={3}>
+  <Card title="Laravel PHP" icon="php" iconType="brands" href="/sdks/laravel-php">
+    Composer and Laravel package discovery.
+  </Card>
+  <Card title="Laravel Go" icon="golang" iconType="brands" href="/sdks/laravel-go">
+    Go module and Laravel adapter.
+  </Card>
+  <Card title="Laravel Rust" icon="rust" iconType="brands" href="/sdks/laravel-rust">
+    Cargo crate and application builder.
+  </Card>
+</CardGroup>
+
+## What do you want to find out?
+
+| Question | Start here |
 | --- | --- |
-| Which requests failed? | Use the [dashboard](/dashboard) to inspect HTTP status codes, grouped exceptions, stack traces and searchable logs. |
-| Why is an endpoint slow? | Open [Performance Insights](/performance-insights) for stage timings, slow queries, possible N+1 patterns and distributed traces. |
-| Who was affected? | Compare guest and authenticated traffic, then inspect individual users' request history and errors. |
-| Where did an order stop? | Open [Flows](/flows) to review reported steps, delivery health and business failures. |
-| Is background work healthy? | Review job retries, queue wait times, scheduled tasks, Artisan commands and missed heartbeats. |
-| Which dependencies are involved? | Check outgoing HTTP calls, cache hits and misses, mail and notification activity. |
-| Did a release change performance? | Compare deployment latency and errors, then inspect memory trends for persistent workers. |
+| Why did checkout take three seconds? | [Read a request timeline](/investigation/requests) and follow the slow call to the [next service](/sdks/native-integrations). |
+| Where did a 500 start? | [Inspect an issue](/investigation/issues), find the application frame and share a report. |
+| Did a deployment make things worse? | [Compare releases](/investigation/releases) and check [endpoint performance](/investigation/performance-insights). |
+| Was the order fulfilled? | Follow [business steps](/monitoring/flows) and check [queue delays](/monitoring/background-work). |
+| How do I catch failures earlier? | Set up [alerts](/monitoring/alerts) and review [security signals](/monitoring/security). |
+| What leaves my application? | Choose [capture settings](/sdks/privacy), review [delivery](/sdks/delivery) and check [storage](/investigation/explore#storage-analytics). |
 
-## Respond to problems
-
-- Set project thresholds for requests, queries, jobs and commands. Configure [alerts and integrations](/alerts) for exceptions, slow operations, downtime and missed check-ins.
-- Track availability with scheduled uptime checks. Use heartbeat intervals to detect when a scheduled task stops reporting.
-- Review [security events](/security) and manage Cloudflare firewall rules when you enable that integration.
-
-## How data reaches the dashboard
-
-The client sends batches over authenticated HTTP. With the default Docker setup, the server saves each sanitized batch in SQL and queues its ID in Redis. Horizon workers store events, group issues and evaluate alerts. Reverb delivers live updates. The scheduler prunes old data daily according to each project's retention settings.
-
-See [Architecture](/architecture) for the data flow and [Configuration](/configuration) for server settings.
+<Tip>
+  New to monitoring? A **record** is one observation, such as a database query. A **trace** links related work across services. An **issue** groups occurrences of an error so your team can track the fix.
+</Tip>

@@ -1,0 +1,51 @@
+---
+title: "Releases and regressions"
+description: "Identify application versions, follow fixes and compare server errors and P95 latency across releases."
+---
+
+Open **Insights → Releases** in your project. Choose a service and environment, then select a release in the table. LaraOwl shows up to 50 versions in order of first observation. A release starts when LaraOwl first receives a supported event for it. This time can differ from the deployment time. Reusing the same release name and commit combines traffic from repeated deployments.
+
+## Identify the application
+
+Install the [PHP](/sdks/laravel-php), [Go](/sdks/laravel-go) or [Rust](/sdks/laravel-rust) SDK in each monitored application. Set a service and environment for each independent deployment.
+
+```dotenv
+LARAOWL_SERVICE_NAME=checkout-php
+LARAOWL_ENVIRONMENT=staging
+```
+
+LaraOwl checks an explicit release, an exact Git tag, a CI build identifier, the short commit SHA and finally the application package version. The client accepts `LARAOWL_RELEASE` and the older `LARAOWL_DEPLOY`. Go reads build information from the main binary. PHP checks the root `composer.json` and Rust checks the local `[package]` version in `Cargo.toml`. For Git discovery, keep Git and the application checkout available at the application root. Start native processes in that directory.
+
+If a container ships just the binary or a source archive, pass metadata from your pipeline into the monitored application. Build-time variables do not automatically reach a running container. Example values follow.
+
+```dotenv
+LARAOWL_RELEASE=v2.4.1
+LARAOWL_COMMIT=a7f3c92bf405
+LARAOWL_BRANCH=main
+LARAOWL_REPOSITORY=owner/repository
+```
+
+Refresh the Laravel config cache after preparing metadata and restart long-running workers. Use **View commit** when a GitHub repository and commit are available. Never include secrets, credentials or repository URLs in release labels. Some Cloud policies can mask nonstandard release names, services or repository metadata. If a link is missing, verify the repository, commit and access policy.
+
+## Compare releases
+
+Open **Insights → Comparisons**. Select **Releases** to pick a baseline and target within one service and environment. Use **Time periods** to compare two windows instead, for example the same busy hour before and after a configuration change.
+
+<img className="owl-figure" src="/images/comparison.svg" alt="With 100 requests each, v2.4.0 has one 5xx and P95 of 200 ms. Version 2.4.1 has four 5xx responses and P95 of 280 ms." />
+
+In this example, the error rate rose from 1% to 4%, an increase of **3 percentage points**. P95 rose by **80 ms**, or **40%**. Both changes cross the regression thresholds. Compare similar routes and traffic volumes, then inspect the [slow requests](/investigation/requests) for the target release.
+
+## Detect regressions
+
+Open **Insights → Regressions** for flagged versions. Choosing a custom baseline leaves automatic checks unchanged. For automatic comparisons, LaraOwl uses the preceding release with request traffic in the same service and environment. It reports the change in HTTP 5xx rate in percentage points and the relative change in approximate P95 latency. The P95 calculation uses recorded durations rounded to three significant digits. **New issues** counts problems that first appeared in that version.
+
+Enable **Performance anomaly** in [alerts](/monitoring/alerts). Each version needs at least 20 recorded requests. The newest version can trigger one regression alert per rule when either condition holds.
+
+- The 5xx rate rises by at least two percentage points and the version has at least three server errors.
+- P95 increases by at least 30% and at least 50 ms.
+
+The existing **Release exception** rule tracks exceptions separately. Sampling, missing measurements, traffic patterns and overlapping rollouts can affect results. A warning indicates a change in recorded traffic and does not establish the cause.
+
+## Track a fix
+
+Open the [issue](/investigation/issues#assign-and-close-the-issue). Under **Management**, follow the version links beside **First seen** and **Last seen**. Choose **Resolved** and, if prompted, select the known **Fixed in** version or **No version specified**. Confirm with **Resolve**. A later occurrence reopens the issue and records the release where it returned. LaraOwl cannot recover missing release metadata from older events.

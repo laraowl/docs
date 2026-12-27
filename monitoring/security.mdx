@@ -1,0 +1,89 @@
+---
+title: "Security"
+description: "Investigate security findings in Issues, tune detection and manage the optional Cloudflare firewall."
+---
+
+Open **Issues** and select the **Security** filter. Open a finding to compare its evidence, confidence and observed impact with the request trace. **Insights** summarizes security activity for the project. Detection does not automatically block users.
+
+## Threat detection
+
+LaraOwl checks available request data for patterns that can indicate the following threats.
+
+- **SQL injection**
+- **Cross-site scripting (XSS)**
+- **Path traversal**
+- **Command injection**
+- **Local / remote file inclusion (LFI / RFI)**
+
+### Risk scoring
+
+Use the risk level to prioritize investigation. A pattern match alone cannot establish that an attack succeeded.
+
+| Level | Meaning |
+|---|---|
+| **Medium** | Suspicious activity worth reviewing |
+| **High** | Likely malicious, warrants attention |
+| **Critical** | High-priority signal. Confirm the affected route and outcome promptly. |
+
+### How LaraOwl groups activity
+
+A request for `/robots.txt`, a missing logo or an isolated failed sign-in does not trigger a finding on its own. LaraOwl looks for related events within a time window. For example, repeated failed sign-ins followed by a successful sign-in and a permission change on the same account warrant review.
+
+When available, a pseudonymous account identifier helps separate people sharing an IP address. The server cannot reconstruct identities omitted by the SDK. Without an account or source address, unrelated visitors are never pooled into a single unknown actor.
+
+## Tune detection
+
+Project managers can open **Project Settings → Security**. Choose **Balanced** for the default behavior, **Conservative** to require stronger evidence or **Strict** to surface patterns earlier. Use **Shadow** to count matches without opening issues or sending alerts. Configure delivery through [alert rules](/monitoring/alerts).
+
+If a finding is benign, select **Mark as false positive**. Choose the narrowest available scope and a duration of 1, 7 or 30 days. Start with the issue itself. When the evidence identifies a route or field, you can suppress that rule for the route or the specific field on that route. Request history is preserved.
+
+## SDK security events
+
+Upgrade the self-hosted server and run migrations before updating the PHP, Go or Rust SDK. Share the cache across workers so they can correlate events. Framework hooks vary by language. Report application-specific events such as a suspicious upload explicitly, without sending file contents or credentials.
+
+| Framework | Automatically observed after setup |
+| --- | --- |
+| Laravel PHP | Authentication events, known-account logouts, Fortify MFA failures, Spatie user permission events when enabled, authorization exceptions and HTTP 429 |
+| Laravel Go | Authentication events including throttling, password resets and logout, typed authorization denials and rate-limit errors |
+| Laravel Rust | Web session transitions, default credential errors, default policy denials, typed rate-limit errors and HTTP 429 with a valid Retry-After header |
+
+Only report custom outcomes once. A failed permission check while rendering a menu does not establish a rejected operation.
+
+Set `LARAOWL_DETECT_TOKEN_EXPOSURE=true` to check for your project's exact `owl_ing_` key in response headers at the framework hook. This optional check skips Set-Cookie and stops after 16 KiB of header values. It emits `response.sensitive_data` without copying the matching header or reading the response body. It does not inspect files or detect arbitrary secrets. Leave it off for endpoints that intentionally return an ingestion key.
+
+Set `LARAOWL_CAPTURE_SECURITY_EVENTS=false` in the monitored application to disable SDK security events. Other captured request data can still be analyzed. See [capture controls](/sdks/privacy).
+
+## Application audits in Go and Rust
+
+When your project supports audit reporting, choose one trusted service to report the project baseline. Set `LARAOWL_AUDIT_ROOT` to its application root and run its Laravel scheduler. The Go integration checks `go.mod` and `go.sum`. Rust checks `Cargo.toml` and `Cargo.lock`. The hourly check can report file digests, dependency counts, debug and cookie settings and the presence of sensitive file names under `public/`.
+
+A file on disk may be inaccessible over HTTP. Check your web server configuration before drawing conclusions. Hosted policies may omit audit details. Review [capture controls](/sdks/privacy) separately.
+
+## Cloudflare integration
+
+Connect your Cloudflare account to use these features in LaraOwl.
+
+- **Direct Cloudflare API connection** for WAF management.
+- **Firewall rule CRUD** — create, read, update, and delete rules from the dashboard.
+- **Traffic analytics and audit-log visualization**.
+- **One-click IP blocking** for addresses flagged by threat detection.
+
+Configure the connection in **Project Settings → Cloudflare**, then manage rules from the **Firewall** section of the dashboard.
+
+<Note>
+  The Cloudflare integration is optional. LaraOwl's threat detection works independently — Cloudflare simply lets you act on findings at the edge.
+</Note>
+
+## Control AI agent access
+
+Use a personal MCP token for the server's `/mcp` endpoint. [Ingestion keys](/reference/ingestion#create-and-rotate-an-ingestion-key) only send data to a project.
+
+Open **Settings → MCP Tokens** and choose **Read only** (the form default) for an agent that inspects telemetry. **Read, comment and update issue status** adds triage access across the teams available to that user. Existing wildcard tokens retain their permissions.
+
+For read-only access from the CLI, run this on the **LaraOwl server** with the intended user's email.
+
+```bash
+php artisan laraowl:mcp-token user@example.com --name=mcp --read-only
+```
+
+The command grants triage access by default if you omit `--read-only`.

@@ -1,0 +1,36 @@
+<svg viewBox="0 0 800 285" width="800" height="285" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>How a field policy filters a request</title>
+<defs>
+<radialGradient id="sky" cx=".56" cy="0" r=".93">
+<stop stop-color="#1a2039"/>
+<stop offset="1" stop-color="#070918"/>
+</radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+<circle cx="3" cy="3" r="1" fill="#c6d2ff" opacity=".10"/>
+</pattern>
+</defs>
+<rect x="1" y="1" width="798" height="283" rx="18" fill="url(#sky)" stroke="#30354d"/>
+<rect x="1" y="1" width="798" height="283" rx="18" fill="url(#grid)" stroke="none"/>
+<text x="33" y="45" fill="#b4bbd0" font-size="17" font-weight="600" text-anchor="start" font-family="Menlo,monospace">IN THE APPLICATION</text>
+<text x="479" y="45" fill="#6ee7b7" font-size="17" font-weight="600" text-anchor="start" font-family="Menlo,monospace">SENT TO LARAOWL</text>
+<rect x="31" y="66" width="261" height="44" rx="8" fill="#111629" stroke="#30354d"/>
+<text x="50" y="95" fill="#f5f5fa" font-size="20" font-weight="500" text-anchor="start" font-family="Menlo,monospace">quantity = 3</text>
+<path d="M292 89 H460 M448 82 l12 7 -12 7" fill="none" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="477" y="66" width="290" height="46" rx="9" fill="#102929" stroke="#256b55"/>
+<text x="498" y="96" fill="#6ee7b7" font-size="21" font-weight="600" text-anchor="start" font-family="Menlo,monospace">quantity = 3</text>
+<rect x="31" y="118" width="261" height="44" rx="8" fill="#111629" stroke="#30354d"/>
+<text x="50" y="147" fill="#f5f5fa" font-size="20" font-weight="500" text-anchor="start" font-family="Menlo,monospace">email</text>
+<path d="M292 141 H393" fill="none" stroke="#30354d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M403 136 l10 10 m-10 0 l10 -10" fill="none" stroke="#ff917e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="478" y="148" fill="#b4bbd0" font-size="21" font-weight="500" text-anchor="start" font-family="Arial,sans-serif">Outside field list</text>
+<rect x="31" y="170" width="261" height="44" rx="8" fill="#111629" stroke="#30354d"/>
+<text x="50" y="199" fill="#f5f5fa" font-size="20" font-weight="500" text-anchor="start" font-family="Menlo,monospace">Cookie</text>
+<path d="M292 193 H393" fill="none" stroke="#30354d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M403 188 l10 10 m-10 0 l10 -10" fill="none" stroke="#ff917e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="478" y="200" fill="#b4bbd0" font-size="21" font-weight="500" text-anchor="start" font-family="Arial,sans-serif">Sensitive header</text>
+<rect x="31" y="222" width="261" height="44" rx="8" fill="#111629" stroke="#30354d"/>
+<text x="50" y="251" fill="#f5f5fa" font-size="20" font-weight="500" text-anchor="start" font-family="Menlo,monospace">Source excerpt</text>
+<path d="M292 245 H393" fill="none" stroke="#30354d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M403 240 l10 10 m-10 0 l10 -10" fill="none" stroke="#ff917e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="478" y="252" fill="#b4bbd0" font-size="21" font-weight="500" text-anchor="start" font-family="Arial,sans-serif">Disabled</text>
+</svg>

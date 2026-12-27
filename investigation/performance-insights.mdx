@@ -1,9 +1,10 @@
 ---
-title: "Performance Insights"
-description: "Investigate slow endpoints, repeated queries, traces, queue delays and worker memory growth in Performance Insights."
+title: "Performance insights"
+sidebarTitle: "Insights overview"
+description: "Investigate slow endpoints, repeated queries, traces, queue delays and worker memory growth across your project."
 ---
 
-Open your project's [dashboard](/dashboard) and select **Performance Insights**. Start with **Endpoint performance** to find a slow route, then use the query tables and **Distributed trace** to investigate individual executions.
+Open your project's [dashboard](/investigation/dashboard) and select **Insights → Overview**. For version comparisons, open [Insights → Releases](/investigation/releases). Start with **Endpoint performance** to find a slow route, then use the query tables and **Distributed trace** to investigate individual executions.
 
 <Note>
   The score, endpoint diagnostics, and anomaly checks use the latest **2,000 events** across all event types in this project. Each diagnostic table shows up to 25 groups. The dashboard time filter does not change this sample. A busy route can push earlier events out of view. Trace lookup, queue depth and request history use separate queries.
@@ -28,7 +29,7 @@ The overall score weights each sampled request equally. Each endpoint also gets 
 | Other response over 300 ms and up to 1,200 ms | 0.5 |
 | Other response over 1,200 ms | 0 |
 
-LaraOwl multiplies average credit by 100 and rounds to the nearest integer. For example, eight fast requests, one 700 ms request and one 500 response score **85 out of 100**. A dash means the sample contains no requests. These cutoffs are independent of [project alert thresholds](/alerts#performance-thresholds).
+LaraOwl multiplies average credit by 100 and rounds to the nearest integer. For example, eight fast requests, one 700 ms request and one 500 response score **85 out of 100**. A dash means the sample contains no requests. These cutoffs are independent of [project alert thresholds](/monitoring/alerts#performance-thresholds).
 
 ## Query analysis
 
@@ -45,9 +46,9 @@ Select a trace link or enter a **Trace ID** and click **Load trace**. LaraOwl di
 
 ### Connect two services
 
-Use a shared LaraOwl project only for services whose telemetry belongs together. Each project has an isolated trace view. Keep independent applications in separate projects.
+For a mixed stack, follow the [PHP, Go and Rust walkthrough](/sdks/native-integrations). The steps below connect two Laravel PHP applications. Use a shared LaraOwl project only for services whose telemetry belongs together. Each project has an isolated trace view. Keep independent applications in separate projects.
 
-1. Install the [client](/client) in both services. For this example, the orders service calls the billing service through Laravel's HTTP client.
+1. Install the [client](/sdks/laravel-php) in both services. For this example, the orders service calls the billing service through Laravel's HTTP client.
 2. In the **orders application**, list the exact destination hostnames, without schemes, ports or paths. Keep outgoing request capture enabled.
 
    ```dotenv
@@ -63,20 +64,13 @@ Use a shared LaraOwl project only for services whose telemetry belongs together.
 
 4. Refresh the applications' cached configuration and restart persistent workers. Trigger a request from orders to billing. In **Distributed trace**, match the outgoing **Span** with the receiving **Parent**.
 
-Set `LARAOWL_SERVICE_NAME` and `LARAOWL_ENVIRONMENT` in each monitored application to distinguish services and environments. For services that export OpenTelemetry spans, configure the [OTLP receiver](/ingestion#receive-opentelemetry-traces).
+Set `LARAOWL_SERVICE_NAME` and `LARAOWL_ENVIRONMENT` in each monitored application to distinguish services and environments. For services that export OpenTelemetry spans, configure the [OTLP receiver](/reference/ingestion#receive-opentelemetry-traces).
 
 Propagation is opt-in. The client preserves existing headers and accepts version `00` trace parents. Each service makes its own sampling decision. If a span is missing, check sampling, hostnames, ingestion keys and whether the call used Laravel's HTTP client.
 
 ## Deployment tracking
 
-Set these values in the **monitored application**. Change the deployment ID on each release and give each service instance a stable name.
-
-```dotenv
-LARAOWL_DEPLOY=release-2026-12-16
-LARAOWL_SERVER_NAME=orders-01
-```
-
-Compare **Deployments** rows by request count, 5xx errors and p95. First and last timestamps mark observed requests in the sample. A release without captured traffic has no row. Compare similar traffic mixes before attributing a slowdown to a deployment.
+Use [Insights → Releases](/investigation/releases) to check which versions have traffic. Each SDK can detect release metadata or accept an explicit `LARAOWL_RELEASE`. Give each replica a stable `LARAOWL_SERVER_NAME`. Compare the same service and environment before investigating a slowdown.
 
 ## Queue health
 
@@ -121,6 +115,6 @@ docker compose up -d --wait app schedule-worker
 docker compose exec app php artisan laraowl:scan-anomalies
 ```
 
-For a native installation, refresh your configuration, keep the [scheduler running](/installation#required-background-processes) and run `php artisan laraowl:scan-anomalies` for a manual check.
+For a native installation, refresh your configuration, keep the [scheduler running](/self-hosting/installation#required-background-processes) and run `php artisan laraowl:scan-anomalies` for a manual check.
 
 The scheduler checks every minute for projects with a request in the last five minutes. It writes **LaraOwl performance anomaly** warnings to the server log. A shared persistent cache suppresses repeats for 15 minutes per project and affected endpoint or worker. To receive notifications, create a **Performance anomaly** rule in project settings and select enabled integrations for this project. The rule's own throttle also applies. Without an enabled rule the scanner only logs findings.

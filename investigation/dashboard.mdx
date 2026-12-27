@@ -1,0 +1,38 @@
+---
+title: "Read your dashboard"
+sidebarTitle: "Dashboard"
+description: "Check that your project receives traffic, identify an unusual change and open the right investigation."
+---
+
+Choose the team and project first. Start with the last hour. If you need to investigate an older report, widen the range or select **Custom** and include the time the user reported.
+
+<Frame caption="Example Community dashboard. Read the integration status first, then compare request volume with duration for the same period.">
+  <img src="/images/dashboard.png" alt="LaraOwl dashboard with availability, integration status and performance above request volume and duration charts." />
+</Frame>
+
+## Check the three signals
+
+1. **Availability** summarizes the configured uptime check. A successful check covers the URL you selected. Other routes can still fail.
+2. **Integration status** helps you see whether the project has received recent data. If the last event is old, [send one known request](/getting-started/quickstart) before diagnosing an outage.
+3. **Performance health** gives you a starting point for latency. Compare request volume and HTTP status with duration. A slow minority can be hard to see in an average. Use **P95** to understand the slower end of the distribution.
+
+## Choose where to investigate
+
+| If you notice… | Open… |
+| --- | --- |
+| More 500 responses | [Requests](/investigation/requests) for the exact occurrence, **Exceptions** for individual errors and [Issues](/investigation/issues) for grouped failures |
+| A slower route | [Insights → Overview](/investigation/performance-insights), then **Queries**, **Cache** or **Outgoing Requests** |
+| A change after deployment | [Insights → Releases, Comparisons and Regressions](/investigation/releases) |
+| A delayed order | [Flows](/monitoring/flows), then [Jobs, Commands or Scheduled Tasks](/monitoring/background-work) |
+| A missing receipt | **Mail** and **Notifications**, then the job attempt and provider status |
+| A report from one customer | **Users** if you capture identifiers, **Logs** and [global search](/investigation/explore#global-search) |
+| A suspicious traffic pattern | [Security and Firewall](/monitoring/security) when available |
+| Unexpected data growth | [Storage analytics](/investigation/explore#storage-analytics) and [Cloud usage](/getting-started/cloud) |
+
+## Configure your project
+
+Use **Project Settings** to manage the project name, retention, [API Keys](/getting-started/projects), integrations, [Alerts](/monitoring/alerts), performance thresholds and Cloudflare when available. Your permissions and edition determine which actions you can use. Set [capture controls](/sdks/privacy) in each monitored service.
+
+<Tip>
+  The dashboard time range affects supported charts and lists. **Insights → Overview** uses a separate recent sample. When counts differ, compare the scope and time window first.
+</Tip>

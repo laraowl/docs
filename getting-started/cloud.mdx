@@ -1,0 +1,36 @@
+---
+title: "LaraOwl Cloud"
+sidebarTitle: "Cloud and storage"
+description: "Connect to the hosted dashboard, read the storage meter and manage retention across your team's projects."
+---
+
+Sign in to [LaraOwl Cloud](https://app.laraowl.com) and select your team. If registration is closed, use an existing account or ask the team owner for access. For a server you operate yourself, follow the [Community installation guide](/self-hosting/installation).
+
+## Connect an application
+
+Create a [project and ingestion key](/getting-started/projects). Install the SDK in [PHP](/sdks/laravel-php), [Go](/sdks/laravel-go) or [Rust](/sdks/laravel-rust). Cloud operates the receiving services. You control what your application captures and sends through [SDK privacy settings](/sdks/privacy).
+
+## Read the team storage meter
+
+Open **Usage & Billing** for the team. The storage allowance covers its projects, including stored Flow data. The standard plans include **3 GB** on Starter, **10 GB** on Pro and **30 GB** on Scale. Check the meter for your team's active limit.
+
+| Meter | Meaning |
+| --- | --- |
+| **Retained** | Stored data currently counted against the allowance |
+| **Reserved** | Capacity held for accepted work still being processed |
+| **Free** | Available capacity after retained and reserved bytes |
+
+For example, if a 10 GB team has 7 GB retained and 0.5 GB reserved, it has 2.5 GB free. The compressed size of an HTTP upload cannot tell you how much data the team retains.
+
+## When storage runs low
+
+1. Open [Storage analytics](/investigation/explore#storage-analytics) for the busiest project. Identify large payloads and frequent event types.
+2. Reduce unnecessary fields or [sample routine traffic](/sdks/delivery#choose-a-sampling-policy). This slows future growth. Existing records still count.
+3. Review project retention under **Project Settings**. Shorten the period only when your team no longer needs the older history.
+4. If you need more space immediately, review cleanup options with the team owner or choose a larger allowance. Check the meter again after processing finishes.
+
+<Warning>
+  Clearing data permanently removes history. Verify the project, data type and age before confirming. Optional automatic capacity cleanup removes the oldest data across the team. It starts off by default and is separate from each project's retention policy.
+</Warning>
+
+When capacity runs out, intake can pause. A valid key alone cannot restore delivery. Check the storage meter, account status and any pause notice before rotating credentials. Once intake resumes, send one fresh test request. Buffered events can expire during an interruption.

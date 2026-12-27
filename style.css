@@ -1,0 +1,40 @@
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+#content code, #content pre {
+  font-family: "Geist Mono", ui-monospace, monospace;
+}
+
+#content :is(h1, h2, h3) {
+  text-wrap: balance;
+  letter-spacing: -0.028em;
+}
+
+#content :is(p, li, td) > code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+#content .owl-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  margin: 1.5rem 0;
+}
+
+#content .card {
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+#content .card:hover, #content .card:focus-visible {
+  border-color: #a4490d;
+  background-color: #ffb4540d;
+}
+
+.dark #content .card:hover, .dark #content .card:focus-visible {
+  border-color: #ffb454;
+}

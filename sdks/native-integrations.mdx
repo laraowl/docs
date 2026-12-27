@@ -1,0 +1,102 @@
+---
+title: "Trace a request across services"
+sidebarTitle: "Multi-service tracing"
+description: "Follow a PHP checkout through Laravel Go and Laravel Rust using one project and one trace ID."
+---
+
+A **trace ID** identifies the whole operation. A **span** measures one part of it, such as a call to the orders service. The parent span ID tells you which operation made the call.
+
+<img className="owl-figure" src="/images/trace.svg" alt="Checkout takes 3.1 seconds. Its call to orders takes 3 seconds. Inventory takes 2.8 seconds inside that call, including a 12 millisecond query." />
+
+## Connect a service
+
+Give each application a [different key in the same project](/getting-started/projects). Use the same environment, such as `staging`, and set a stable `LARAOWL_SERVICE_NAME` on each one.
+
+| Service | Integration | Example responsibility |
+| --- | --- | --- |
+| `checkout` | [Laravel PHP](/sdks/laravel-php) | Receives the browser request |
+| `orders` | [Laravel Go](/sdks/laravel-go) | Validates the order |
+| `inventory` | [Laravel Rust](/sdks/laravel-rust) | Checks stock |
+
+### Laravel Go
+
+Use the framework adapter once. Pass the request context into the outgoing HTTP call so instrumented clients can propagate the trace. The standalone middleware exposes `owlweb.Traceparent(ctx)` for manual propagation.
+
+### Laravel Rust
+
+Use the Laravel provider and an instrumented HTTP client. Keep the active context when starting child operations. A task that starts without that context can create a separate trace.
+
+## Follow a request
+
+1. Strip untrusted `traceparent` and `tracestate` headers at the public entry point. Forward context only between trusted services.
+2. If PHP calls `orders.internal` using the Laravel HTTP client, set the following values in **checkout**. List exact hosts without paths or ports.
+
+   ```dotenv
+   LARAOWL_TRACE_HOSTS=orders.internal
+   LARAOWL_IGNORE_OUTGOING=false
+   ```
+
+3. Configure framework propagation between **orders** and **inventory**. The Laravel Go and Rust providers use framework tracing and sampling. Only their standalone middleware reads `LARAOWL_ACCEPT_TRACEPARENT`. For an internal PHP receiver, see [connect two PHP services](/investigation/performance-insights#connect-two-services).
+4. Restart the services. Trigger one test checkout. Open its occurrence under **Requests** and follow the trace link or paste the full trace ID in **Insights → Overview → Distributed trace**. Match the outgoing span ID to the receiving parent ID.
+
+<Check>
+  When propagation works, the three services share a trace ID and have distinct spans. If you see three separate traces, inspect context propagation. If a service is missing entirely, check its project, sampling and [delivery](/sdks/delivery).
+</Check>
+
+## Inspect request details
+
+Read [request fields and event counts](/investigation/requests) for one execution. The trace can also include work from other services. The waterfall shows up to 200 stored events. Keep clocks synchronized.
+
+## Choose events
+
+The Go and Rust providers map the spans and events Laravel emits. Some operations require your own instrumentation. Add explicit events on a sampled OpenTelemetry span only when the framework does not already report that operation.
+
+| What you need | Source or event |
+| --- | --- |
+| Requests, outbound HTTP, queries, cache and mail | Server, client, database, cache and mail spans |
+| Jobs, commands and tasks | Publish, consume, command and task spans. Go also registers task listeners. |
+| Queue publish or notification without a span | `laraowl.queued` with `name`, `id` and `queue`, or `laraowl.notification` with `name` and `channel` |
+| Error, log or user | An `exception` event with `exception.type`, `laraowl.log` with `level` and a static `name`, or `laraowl.user` with an opaque `id` |
+| Queue depth or heartbeat | `laraowl.depth` with `queue` and `count`, or `laraowl.heartbeat` with `slug` and `interval` in minutes |
+| Rendering, storage and models | Emit corresponding spans such as `view.render`, `storage.read`, `storage.write`, `model.hydrated` or `model.lazy_load` when measured |
+
+## Add a custom event
+
+Use a short static label. For example, track when a stock check completes without sending the SKU or customer details. Open **Custom events** and search for `InventoryChecked`.
+
+<Tabs>
+  <Tab title="PHP">
+    In the monitored application, call the facade during the operation.
+
+    ```php
+    use Laraowl\Client\Facades\LaraowlClient;
+
+    LaraowlClient::event('InventoryChecked', ['items' => 3]);
+    ```
+  </Tab>
+  <Tab title="Go">
+    Import `go.opentelemetry.io/otel/trace` and `go.opentelemetry.io/otel/attribute`. Use the active request context in the handler.
+
+    ```go
+    trace.SpanFromContext(ctx).AddEvent("laraowl.custom",
+        trace.WithAttributes(attribute.String("name", "InventoryChecked")),
+    )
+    ```
+  </Tab>
+  <Tab title="Rust">
+    Use a compatible direct dependency on `opentelemetry` (0.33 for this SDK) and the active OpenTelemetry context.
+
+    ```rust
+    use opentelemetry::{Context, KeyValue, trace::TraceContextExt};
+
+    Context::current().span().add_event(
+        "laraowl.custom",
+        vec![KeyValue::new("name", "InventoryChecked")],
+    );
+    ```
+  </Tab>
+</Tabs>
+
+## Understand the limits
+
+A missing event can mean the framework never recorded it, a sampler discarded it or the SDK could not deliver it. The timeline alone cannot confirm that a business step failed. Use [Flows](/monitoring/flows) for explicit transitions with stable event IDs, occurrence times and acknowledgement tracking. See [delivery limits](/sdks/delivery) for buffers and recovery.

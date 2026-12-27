@@ -1,0 +1,30 @@
+<svg viewBox="0 0 800 398" width="800" height="398" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Read the condition above the highlighted exception line</title>
+<defs>
+<radialGradient id="sky" cx=".56" cy="0" r=".93">
+<stop stop-color="#1a2039"/>
+<stop offset="1" stop-color="#070918"/>
+</radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+<circle cx="3" cy="3" r="1" fill="#c6d2ff" opacity=".10"/>
+</pattern>
+</defs>
+<rect x="1" y="1" width="798" height="396" rx="18" fill="url(#sky)" stroke="#30354d"/>
+<rect x="1" y="1" width="798" height="396" rx="18" fill="url(#grid)" stroke="none"/>
+<text x="32" y="42" fill="#ff917e" font-size="17" font-weight="600" text-anchor="start" font-family="Menlo,monospace">EXAMPLE EXCEPTION</text>
+<text x="766" y="42" fill="#b4bbd0" font-size="19" font-weight="600" text-anchor="end" font-family="Arial,sans-serif">POST /checkout</text>
+<text x="31" y="94" fill="#f5f5fa" font-size="32" font-weight="700" text-anchor="start" font-family="Arial,sans-serif">OrderUnavailable</text>
+<text x="32" y="131" fill="#b4bbd0" font-size="21" font-weight="500" text-anchor="start" font-family="Arial,sans-serif">The requested quantity exceeds available stock.</text>
+<rect x="30" y="161" width="740" height="207" rx="13" fill="#0c1020" stroke="#30354d"/>
+<text x="50" y="196" fill="#ffd99a" font-size="20" font-weight="600" text-anchor="start" font-family="Menlo,monospace">app/Services/Inventory.php</text>
+<text x="747" y="196" fill="#b4bbd0" font-size="18" font-weight="500" text-anchor="end" font-family="Menlo,monospace">Line 43</text>
+<path d="M31 216 H769" fill="none" stroke="#30354d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="31" y="269" width="738" height="42" rx="0" fill="#3d172a" stroke="none"/>
+<rect x="31" y="269" width="4" height="42" rx="0" fill="#ff917e" stroke="none"/>
+<text x="77" y="254" fill="#b4bbd0" font-size="18" font-weight="500" text-anchor="end" font-family="Menlo,monospace">42</text>
+<text x="103" y="254" fill="#f5f5fa" font-size="21" font-weight="500" text-anchor="start" font-family="Menlo,monospace">if ($quantity > $available) {</text>
+<text x="77" y="296" fill="#ff917e" font-size="18" font-weight="500" text-anchor="end" font-family="Menlo,monospace">43</text>
+<text x="148" y="296" fill="#ffd2dd" font-size="21" font-weight="500" text-anchor="start" font-family="Menlo,monospace">throw new OrderUnavailable();</text>
+<text x="77" y="338" fill="#b4bbd0" font-size="18" font-weight="500" text-anchor="end" font-family="Menlo,monospace">44</text>
+<text x="103" y="338" fill="#f5f5fa" font-size="21" font-weight="500" text-anchor="start" font-family="Menlo,monospace">}</text>
+</svg>

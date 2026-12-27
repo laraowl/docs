@@ -1,0 +1,60 @@
+---
+title: "Projects and ingestion keys"
+description: "Decide which services belong together, configure the destination and give each sender its own key."
+---
+
+A **team** controls access. A **project** holds events, issues, alerts and settings. A **service** is an application sending events to that project. An **environment** labels where a service runs.
+
+## Choose a project boundary
+
+Keep unrelated applications and test traffic in separate projects. If checkout calls orders and inventory, connect all three to the same project to [follow one trace](/sdks/native-integrations). An environment label helps you filter data. Anyone with project access may still see multiple environments.
+
+<Steps>
+  <Step title="Open the workspace menu">
+    Choose or create a team. Select **New Application** (or **New project** in the project picker), give the project a recognizable name such as **Shop staging** and open it.
+  </Step>
+  <Step title="Create a key for one sender">
+    As an owner or administrator, open **Project Settings → API Keys**. Enter a name such as `orders-go-staging`, select an expiry and choose **Create key**. Use separate keys for services you may need to rotate independently.
+  </Step>
+  <Step title="Save the key once">
+    Select **Copy**, store the value as `LARAOWL_TOKEN` on the monitored server and close the dialog. Only the prefix remains visible. If you lose the value, [replace the key](/reference/ingestion#create-and-rotate-an-ingestion-key).
+  </Step>
+</Steps>
+
+## Point the SDK at the right workspace
+
+<Tabs>
+  <Tab title="Cloud">
+    The current SDKs default to `https://app.laraowl.com`. Set the token in the monitored application.
+
+    ```dotenv
+    LARAOWL_TOKEN=<project-ingestion-key>
+    ```
+
+    On PHP client `v1.2.2`, also set `LARAOWL_SERVER_URL=https://app.laraowl.com` and review [older capture defaults](/sdks/privacy#upgrade-an-existing-php-application).
+  </Tab>
+  <Tab title="Community">
+    Set your final HTTPS base URL first. Omit the project path, dashboard path and `/api/records`. Use a host the application can reach from its container.
+
+    ```dotenv
+    LARAOWL_SERVER_URL=https://monitor.example.com
+    LARAOWL_TOKEN=<project-ingestion-key>
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  An ingestion key lets a sender write data to one project. Never expose it in browser JavaScript, a public environment variable, a screenshot or a repository. Use a separate [MCP token](/monitoring/security#control-ai-agent-access) for agent access.
+</Warning>
+
+## Name the service
+
+Keep the service name stable across deploys. Set a different server name on each replica if you want to distinguish instances. Some hosted projects mask these labels.
+
+```dotenv
+LARAOWL_SERVICE_NAME=orders
+LARAOWL_ENVIRONMENT=staging
+LARAOWL_SERVER_NAME=orders-01
+```
+
+Use [release metadata](/investigation/releases) for the version. Connect [PHP](/sdks/laravel-php), [Go](/sdks/laravel-go) or [Rust](/sdks/laravel-rust), then generate a request and check it in the intended project.

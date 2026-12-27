@@ -11,17 +11,17 @@ Select the search icon in the header or press `⌘ K` on macOS or `Ctrl K` on Wi
 
 Enter a route fragment, query text, event name, log message or record type. Enter the full trace ID, user key or fingerprint for an exact identifier match. Search uses stored messages and grouped labels. It does not scan arbitrary JSON properties. The preview includes up to eight records and three issues. The full results show up to ten issues matching a title or message, based on the last occurrence of the issue.
 
-Select a record to inspect it or select its trace to open [Performance Insights](/performance-insights). Results stay within your current project. Narrow the period on large projects to reduce query time.
+Select a record to inspect it or select its trace to open [Insights](/investigation/performance-insights). Results stay within your current project. Narrow the period on large projects to reduce query time.
 
 ## Storage analytics
 
-Select **Storage analytics** to compare the size and share of retained JSON payloads by type. Each row shows the count, average size and largest payload. The server reads the selected records on demand. Start with one hour on busy projects.
+For team capacity, use the [Cloud storage meter](/getting-started/cloud#read-the-team-storage-meter). For one project, select **Storage analytics** to compare the size and share of retained JSON payloads by type. Each row shows the count, average size and largest payload. The server reads the selected records on demand. Start with one hour on busy projects.
 
-The total excludes indexes, database overhead, aggregates and backups. The database's JSON representation can affect the byte count. Use these figures to review your [sampling settings](/client#sampling-and-metadata) and retention period. They do not measure free disk space.
+The total excludes indexes, database overhead, aggregates and backups. The database's JSON representation can affect the byte count. Use these figures to review your [sampling settings](/sdks/laravel-php#sampling-and-metadata) and retention period. They do not measure free disk space.
 
 ## Custom events
 
-In the **monitored Laravel application**, use a client version that includes the event method.
+For Go and Rust, see [custom span events](/sdks/native-integrations#add-a-custom-event). In a monitored Laravel PHP application, call the event method from your code.
 
 ```php
 use Laraowl\Client\Facades\LaraowlClient;
@@ -39,6 +39,6 @@ The client buffers events with their execution and trace IDs. It skips them whil
 
 ## Alert inbox
 
-Configure [alert rules](/alerts) in the project. An enabled rule adds a notice when it passes its trigger and throttle checks, even without an external integration. Team members with project access can review the same notices. Open the bell in the header and switch between **All** and **Unread**. Open a linked alert to inspect its destination in the project. Choose **Mark as read** on one alert or **Mark all as read**. This changes only your own read status. You cannot mark a read alert as unread. The LaraOwl server scheduler removes notices older than 30 days.
+Configure [alert rules](/monitoring/alerts) in the project. An enabled rule adds a notice when it passes its trigger and throttle checks, even without an external integration. Team members with project access can review the same notices. Open the bell in the header and switch between **All** and **Unread**. Open a linked alert to inspect its destination in the project. Choose **Mark as read** on one alert or **Mark all as read**. This changes only your own read status. You cannot mark a read alert as unread. The LaraOwl server scheduler removes notices older than 30 days.
 
 **Notifications** shows Laravel notification activity captured from your application. **Alert inbox** shows LaraOwl alerts.

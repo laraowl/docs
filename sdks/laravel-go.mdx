@@ -1,0 +1,85 @@
+---
+title: "Laravel Go"
+description: "Install the Go module, attach the Laravel adapter and check request details from your running service."
+---
+
+Use Go 1.27 or later. The integration targets `go.laravel.com` v0.5.0. The core client and Laravel adapter share one module. Have a [project ingestion key](/getting-started/projects) ready.
+
+## Install the module
+
+Install [LaraOwl Go v0.1.0](https://pkg.go.dev/github.com/laraowl/laraowl-go@v0.1.0/laravel). If you previously used a local checkout, run `go mod edit -dropreplace=github.com/laraowl/laraowl-go` beside `go.mod` first. Run the commands below in the application module.
+
+```bash
+go get github.com/laraowl/laraowl-go/laravel@v0.1.0
+go list -m github.com/laraowl/laraowl-go
+```
+
+The second command shows the resolved version. Check that the output has no local replacement path. Add the adapter import before you run `go mod tidy`.
+
+## Configure the process
+
+Set these variables in your service environment before startup.
+
+<Tabs>
+  <Tab title="Cloud">
+    The SDK sends events to `https://app.laraowl.com` by default.
+
+    ```dotenv
+    LARAOWL_TOKEN=<project-ingestion-key>
+    ```
+  </Tab>
+  <Tab title="Community">
+    Replace the example URL with your server's HTTPS base URL. Plain HTTP works only on loopback.
+
+    ```dotenv
+    LARAOWL_SERVER_URL=https://monitor.example.com
+    LARAOWL_TOKEN=<project-ingestion-key>
+    ```
+  </Tab>
+</Tabs>
+
+To identify this service in a shared project, also set `LARAOWL_SERVICE_NAME=orders` and `LARAOWL_ENVIRONMENT=staging` or use your own values.
+
+The service defaults to `laravel-go`. Without an explicit environment the SDK uses `APP_ENV`, then `production`. Review [capture settings](/sdks/privacy) before handling real traffic.
+
+## Register the adapter once
+
+Add the import to the file where you build your Laravel application.
+
+```go
+import owlweb "github.com/laraowl/laraowl-go/laravel"
+```
+
+In your setup function, after configuring your existing `options` and before building the application, handle the installation error. This example assumes your setup function returns an error and `options` is a value of type `laravel.Options`.
+
+```go
+if err := owlweb.InstallFromEnv(&options); err != nil {
+    return err
+}
+```
+
+Run the following in the application module after adding the import, then restart your service.
+
+```bash
+go mod tidy
+go build ./...
+```
+
+The adapter preserves middleware and error callbacks. It installs the tracing provider and starts [background delivery](/sdks/delivery). Laravel handles provider shutdown.
+
+## Verify an order lookup
+
+Open an existing Laravel route that reads an order. In **Requests**, select that occurrence and check the service, method and status. Look for the query if the database driver emits a span. A cached response may skip the database entirely.
+
+The runtime badge identifies the Go toolchain. A local module replacement can leave the Laravel version unavailable. [Read the other request fields](/investigation/requests).
+
+<AccordionGroup>
+  <Accordion title="The tracer provider slot is occupied">
+    Check whether you already set `options.TracerProvider`. Keep one provider. If you need the existing exporter, consider [OTLP ingestion](/reference/ingestion#receive-opentelemetry-traces) or register `owlweb.Middleware{Client: client}` for request-only capture, without the full adapter.
+  </Accordion>
+  <Accordion title="I need delivery counters or manual shutdown">
+    Import the root module as `owl`. Use `owl.FromEnv()`, handle its error and pass the resulting client to `owlweb.Install(&options, client)` instead of `InstallFromEnv`. Inspect `client.Stats()`. If you own the provider lifecycle, call `provider.Shutdown(ctx)` with a deadline. For standalone middleware use `client.Close(ctx)`.
+  </Accordion>
+</AccordionGroup>
+
+Continue with [a custom event](/sdks/native-integrations#add-a-custom-event) or [queue measurements](/monitoring/background-work).

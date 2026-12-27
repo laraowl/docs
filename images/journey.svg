@@ -1,0 +1,94 @@
+<svg viewBox="0 0 800 264" width="800" height="264" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Three Laravel SDKs, one project</title>
+<defs>
+<radialGradient id="sky" cx=".56" cy="0" r=".93">
+<stop stop-color="#1a2039"/>
+<stop offset="1" stop-color="#070918"/>
+</radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+<circle cx="3" cy="3" r="1" fill="#c6d2ff" opacity=".10"/>
+</pattern>
+</defs>
+<rect x="1" y="1" width="798" height="262" rx="18" fill="url(#sky)" stroke="#30354d"/>
+<rect x="1" y="1" width="798" height="262" rx="18" fill="url(#grid)" stroke="none"/>
+<path d="M227 52 H258 Q276 52 276 71 V113 Q276 132 295 132 H331" fill="none" stroke="#b3a6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="29" y="24" width="198" height="56" rx="12" fill="#101526" stroke="#30354d"/>
+<circle cx="51" cy="52" r="5" fill="#b3a6ff"/>
+<text x="70" y="60" fill="#f5f5fa" font-size="22" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">Laravel PHP</text>
+<path d="M227 132 H258 Q276 132 276 132 V132 Q276 132 295 132 H331" fill="none" stroke="#85d9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="29" y="104" width="198" height="56" rx="12" fill="#101526" stroke="#30354d"/>
+<circle cx="51" cy="132" r="5" fill="#85d9ff"/>
+<text x="70" y="140" fill="#f5f5fa" font-size="22" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">Laravel Go</text>
+<path d="M227 212 H258 Q276 212 276 193 V151 Q276 132 295 132 H331" fill="none" stroke="#ffb454" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="29" y="184" width="198" height="56" rx="12" fill="#101526" stroke="#30354d"/>
+<circle cx="51" cy="212" r="5" fill="#ffb454"/>
+<text x="70" y="220" fill="#f5f5fa" font-size="22" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">Laravel Rust</text>
+<rect x="323" y="43" width="158" height="178" rx="20" fill="#191a28" stroke="#9d663f"/>
+<rect x="367" y="67" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="430" y="67" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="367" y="74" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="374" y="74" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="395" y="74" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="402" y="74" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="423" y="74" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="430" y="74" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="367" y="81" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="374" y="81" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="381" y="81" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="388" y="81" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="395" y="81" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="402" y="81" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="409" y="81" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="416" y="81" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="423" y="81" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="430" y="81" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="374" y="88" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="381" y="88" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="388" y="88" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="395" y="88" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="402" y="88" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="409" y="88" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="416" y="88" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="423" y="88" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="374" y="95" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="381" y="95" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="388" y="95" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="395" y="95" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="402" y="95" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="409" y="95" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="416" y="95" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="423" y="95" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="374" y="102" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="381" y="102" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="388" y="102" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="395" y="102" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="402" y="102" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="409" y="102" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="416" y="102" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="423" y="102" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="381" y="109" width="7" height="7" rx="0" fill="#fff0c8" stroke="none"/>
+<rect x="388" y="109" width="7" height="7" rx="0" fill="#fff0c8" stroke="none"/>
+<rect x="395" y="109" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="402" y="109" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="409" y="109" width="7" height="7" rx="0" fill="#fff0c8" stroke="none"/>
+<rect x="416" y="109" width="7" height="7" rx="0" fill="#fff0c8" stroke="none"/>
+<rect x="388" y="116" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="395" y="116" width="7" height="7" rx="0" fill="#fff0c8" stroke="none"/>
+<rect x="402" y="116" width="7" height="7" rx="0" fill="#fff0c8" stroke="none"/>
+<rect x="409" y="116" width="7" height="7" rx="0" fill="#ffbc54" stroke="none"/>
+<rect x="395" y="123" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<rect x="402" y="123" width="7" height="7" rx="0" fill="#cc652f" stroke="none"/>
+<text x="402" y="166" fill="#f5f5fa" font-size="26" font-weight="700" text-anchor="middle" font-family="Arial,sans-serif">LaraOwl</text>
+<text x="402" y="194" fill="#ffd99a" font-size="18" font-weight="400" text-anchor="middle" font-family="Arial,sans-serif">One project</text>
+<path d="M481 132 H549 M536 124 l13 8 -13 8" fill="none" stroke="#ffb454" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="566" y="24" width="205" height="56" rx="12" fill="#101526" stroke="#30354d"/>
+<text x="626" y="60" fill="#f5f5fa" font-size="22" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">Requests</text>
+<path d="M581 52 h7 l4 -9 7 18 4 -9 h8" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="566" y="104" width="205" height="56" rx="12" fill="#101526" stroke="#30354d"/>
+<text x="626" y="140" fill="#f5f5fa" font-size="22" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">Traces</text>
+<path d="M583 124 h20 M589 132 h20 M595 140 h9" fill="none" stroke="#ffb454" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="566" y="184" width="205" height="56" rx="12" fill="#101526" stroke="#30354d"/>
+<text x="626" y="220" fill="#f5f5fa" font-size="22" font-weight="600" text-anchor="start" font-family="Arial,sans-serif">Issues</text>
+<path d="M596 199 l13 24 h-26 Z M596 207 v6" fill="none" stroke="#ff917e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="596" cy="218" r="1.5" fill="#ff917e"/>
+</svg>

@@ -1,0 +1,77 @@
+---
+title: "Laravel Rust"
+description: "Add the LaraOwl crate to a Laravel Rust application, configure the builder and verify the first recorded request."
+---
+
+Use Rust 1.99 or later with `laravel-rust` 0.3. The repository is `laraowl-rust` and the crate is `laraowl`. Create a [project ingestion key](/getting-started/projects) first.
+
+## Install the crate
+
+Install [laraowl 0.1.0 on crates.io](https://crates.io/crates/laraowl/0.1.0). If you used a Git or local dependency, remove its `laraowl` entry from your application's `Cargo.toml` first. Run the commands below beside that file.
+
+```bash
+cargo add laraowl@0.1.0
+cargo tree -p laraowl --depth 0
+```
+
+The second command shows the resolved version. Cargo can select a compatible patch release. Commit the application’s `Cargo.lock` to use the same version in deployment.
+
+## Configure the process
+
+Set these variables in your service environment before startup.
+
+<Tabs>
+  <Tab title="Cloud">
+    The SDK sends events to `https://app.laraowl.com` by default.
+
+    ```dotenv
+    LARAOWL_TOKEN=<project-ingestion-key>
+    ```
+  </Tab>
+  <Tab title="Community">
+    Replace the example URL with your server's HTTPS base URL. Plain HTTP works only on loopback.
+
+    ```dotenv
+    LARAOWL_SERVER_URL=https://monitor.example.com
+    LARAOWL_TOKEN=<project-ingestion-key>
+    ```
+  </Tab>
+</Tabs>
+
+To identify this service in a shared project, also set `LARAOWL_SERVICE_NAME=inventory` and `LARAOWL_ENVIRONMENT=staging` or use your own values.
+
+The service defaults to `laravel-rust`. The SDK uses `APP_ENV` or `production` when you omit the environment. Review [privacy settings](/sdks/privacy) before sending production traffic.
+
+## Start Laravel with LaraOwl
+
+In your application entry point, keep the builder options, routes and middleware you already use. Replace the final `builder.run()` with `laraowl::run(builder)`. A minimal entry point looks like this when you import the framework as `laravel`.
+
+```rust
+fn main() -> std::process::ExitCode {
+    let builder = laravel::Application::configure();
+    laraowl::run(builder)
+}
+```
+
+Check the application and restart it using your normal startup command.
+
+```bash
+cargo check
+```
+
+The wrapper installs the provider, starts [delivery](/sdks/delivery) and gives pending events up to six seconds to drain at shutdown. If the SDK cannot configure the client, the application can still start with monitoring disabled.
+
+## Verify an inventory request
+
+Open a Laravel route that checks stock. In **Requests**, select the occurrence and check the service name, status and duration. Rust reports the compiler used to build the running binary. The machine running it may have a different compiler or none at all.
+
+<AccordionGroup>
+  <Accordion title="The service starts but I see no records">
+    Check standard error for `LaraOwl disabled`. Verify the running process has the key and the right URL. Check [sampling and delivery](/sdks/delivery) and make sure you run the instrumented binary.
+  </Accordion>
+  <Accordion title="I already manage a Tokio runtime">
+    Use `laraowl::Client::new(laraowl::Config::from_env())`, handle the result and apply `client.install(builder)` once. Await `client.flush()` before shutdown and handle its result. Use `flush_blocking` only outside the async runtime. Skip the automatic wrapper when installing manually.
+  </Accordion>
+</AccordionGroup>
+
+Next, [connect this service to a PHP or Go trace](/sdks/native-integrations) or [check which fields you can capture](/sdks/privacy).

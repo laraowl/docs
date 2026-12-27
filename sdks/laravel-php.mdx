@@ -1,0 +1,109 @@
+---
+title: "Laravel PHP"
+description: "Install the Laravel client with Composer, configure the destination and see requests, queries, jobs and exceptions."
+---
+
+Use [laraowl/client v1.3.0 on Packagist](https://packagist.org/packages/laraowl/client#v1.3.0) with PHP 8.2 or later, zlib, Laravel 10–13 and Composer. Start with a [project ingestion key](/getting-started/projects). Run these commands in the **Laravel application you want to monitor**.
+
+## Install the client package
+
+```bash
+composer require laraowl/client
+composer show laraowl/client
+```
+
+Check the installed version in the second command’s output. Laravel discovers the service provider automatically when package discovery is enabled. You do not need to change individual controllers.
+
+## Configure the application
+
+<Tabs>
+  <Tab title="Cloud">
+    Add the token to your application environment. Current clients default to `https://app.laraowl.com`. For `v1.2.2`, set the URL explicitly as described below.
+
+    ```dotenv
+    LARAOWL_TOKEN=<project-ingestion-key>
+    ```
+  </Tab>
+  <Tab title="Community">
+    Set both values in the application's `.env`. Use the final URL without a redirect or API path.
+
+    ```dotenv
+    LARAOWL_SERVER_URL=https://monitor.example.com
+    LARAOWL_TOKEN=<project-ingestion-key>
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Upgrading or using `v1.2.2`? Set the URL explicitly even on Cloud. Set `LARAOWL_CAPTURE_SOURCE_CODE=false` to exclude excerpts. Compare your published `config/laraowl.php` with the installed version. The optional `php artisan laraowl:install` command overwrites that file. [Review the upgrade checklist](/sdks/privacy#upgrade-an-existing-php-application).
+</Warning>
+
+Refresh cached configuration with `php artisan config:cache` if you cache config. Restart persistent processes such as Octane and queue workers. Check [privacy settings](/sdks/privacy) before serving real traffic.
+
+## Verify the connection
+
+Open an existing application route, then find it in **Requests** in the same project. Select an occurrence to inspect the status, duration and [related events](/investigation/requests). A route that queries the database should also show a query when capture is enabled.
+
+If nothing appears, run `composer show laraowl/client` in the application to check the installed version and follow the [connection checklist](/reference/troubleshooting#data-isnt-showing-up-in-the-dashboard).
+
+## Forward application logs
+
+To keep local logging and send a copy to **Logs**, add `laraowl` to the current log stack. If your application's `config/logging.php` reads `LOG_STACK`, use the following example.
+
+```dotenv
+LOG_CHANNEL=stack
+LOG_STACK=single,laraowl
+```
+
+Keep your existing channels. If your stack uses a fixed `channels` array, add `laraowl` there. Never add `stack` to its own list. Review log messages for personal data before forwarding them.
+
+## Mask sensitive data
+
+Capture settings belong in the monitored application. For example, to exclude a partner header and a customer PIN, retain the default exclusions when extending the lists.
+
+```dotenv
+LARAOWL_REDACT_FIELDS=_token,password,password_confirmation,customer_pin
+LARAOWL_REDACT_HEADERS=Authorization,Cookie,Proxy-Authorization,X-XSRF-TOKEN,X-Partner-Key
+```
+
+See [capture options and safe examples](/sdks/privacy) for stack frames, headers, request fields and context.
+
+## Sampling and metadata
+
+The current client defaults to service `laravel` and uses `APP_ENV` or `production`. Use the same service name for all replicas. For example, to keep a quarter of ordinary requests plus HTTP errors and slow requests, configure the monitored application's environment.
+
+```dotenv
+LARAOWL_SERVICE_NAME=checkout
+LARAOWL_ENVIRONMENT=staging
+LARAOWL_SERVER_NAME=checkout-01
+LARAOWL_SAMPLE_REQUESTS=0.25
+LARAOWL_KEEP_HTTP_ERRORS=true
+LARAOWL_KEEP_SLOW_MS=500
+```
+
+See [sampling by record type](/sdks/delivery#choose-a-sampling-policy), [release detection](/investigation/releases) and [trusted trace propagation](/sdks/native-integrations).
+
+## Queue delivery
+
+The current client starts its own [background sender](/sdks/delivery) when the host supports it. You only need a dedicated application worker if you explicitly choose a Laravel queue for telemetry. Client `v1.2.2` sends synchronously by default.
+
+<Accordion title="Use an existing Laravel queue instead">
+  Set these values in the monitored application if you already operate a Redis queue.
+
+  ```dotenv
+  LARAOWL_QUEUE_CONNECTION=redis
+  LARAOWL_QUEUE=telemetry
+  LARAOWL_QUEUE_DELAY=0
+  LARAOWL_QUEUE_RETRY=false
+  ```
+
+  The queue name defaults to the connection's queue. The delay is in seconds. Run a matching worker in the monitored application.
+
+  ```bash
+  php artisan queue:work redis --queue=telemetry
+  ```
+
+  Enable retries only after all server nodes support [batch receipts](/reference/ingestion#retry-a-delivery). The current queue option allows up to 20 attempts with retries enabled. Older clients have different retry limits. The client excludes its own delivery jobs from telemetry.
+</Accordion>
+
+For important business transitions, use [Flow delivery](/monitoring/flows#buffer-events-in-laravel).

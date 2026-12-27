@@ -1,0 +1,60 @@
+---
+title: "Delivery and sampling"
+description: "Understand background sending, batch limits, retries and what a missing event means in PHP, Go and Rust."
+---
+
+The current SDKs handle ordinary telemetry without a separate agent or a manually started delivery worker. Your own application jobs still need their usual workers. A self-hosted LaraOwl server has [its own processing services](/reference/architecture).
+
+## How records leave the application
+
+<Tabs>
+  <Tab title="Laravel PHP">
+    Requests and commands hand filtered events to a private SQLite outbox in Laravel storage. A PHP CLI process starts on demand, groups local requests into batches and exits when idle. A later request can restart it.
+
+    The automatic sender needs a writable local filesystem, a Unix shell, PHP CLI, PDO SQLite, cURL and `proc_open`. Restricted hosts fall back to direct delivery. Fatal errors and explicit records can also send directly. Set `LARAOWL_INGEST_ASYNC=false` for direct delivery or [select a Laravel queue](/sdks/laravel-php#queue-delivery).
+  </Tab>
+  <Tab title="Laravel Go">
+    The adapter starts an in-process sender and registers provider shutdown. For manual integration, give shutdown a deadline and check `client.Stats()`. Abrupt termination can discard buffered records.
+  </Tab>
+  <Tab title="Laravel Rust">
+    The provider starts an in-process sender. The `laraowl::run` wrapper drains on normal shutdown. If you own the runtime, await `client.flush()` before exiting. A killed process cannot finish that drain.
+  </Tab>
+</Tabs>
+
+## Understand the limits
+
+| Default | Effect |
+| --- | --- |
+| `LARAOWL_INGEST_BUFFER=5000` | The local buffer also has a 16 MiB encoded size cap. Excess records can drop. |
+| 500 events, about one second or a 4 MiB payload budget | The sender can flush early. A single user request can produce many events. |
+| Two in-flight batches | The automatic sender limits concurrent telemetry requests. |
+| 16 KiB compression threshold | Eligible JSON batches can use gzip. HTTP 415 triggers a plain JSON fallback. |
+| `LARAOWL_INGEST_TIMEOUT=5` | Per-attempt timeout in seconds. Timeouts, 408, 429 and 5xx responses can trigger up to three total attempts with the same batch ID. |
+
+HTTP 200 can mean the server accepted a batch for processing. Check **Requests** or **Custom events** to confirm that it became visible. For HTTP errors see the [ingestion response table](/reference/ingestion#retry-a-delivery).
+
+## Plan for interruptions
+
+Set `LARAOWL_INGEST_SPOOL` to a private, writable directory outside the web root if you need longer recovery. Restrict access to the service account and monitor disk usage. Rotating a key can leave pending records associated with the old destination.
+
+- **PHP** expires automatic outbox entries after five minutes by default. An explicit spool extends this to 24 hours and allows up to 20 attempts.
+- **Go and Rust** can replay spooled transient failures at startup and once per minute. Each spool targets up to 64 batches and 32 MiB with 24-hour expiry. `LARAOWL_QUEUE_RETRY=true` allows up to 20 attempts.
+
+Use [Flows](/monitoring/flows) and its separate `LARAOWL_FLOW_SPOOL` for business transitions. Keep your own durable source of truth for orders and payments.
+
+## Choose a sampling policy
+
+Start at full sampling while you verify the integration. The following example keeps about one in four ordinary requests, keeps HTTP 400+ and requests taking at least 500 ms, and samples all commands, tasks and exceptions.
+
+```dotenv
+LARAOWL_SAMPLE_REQUESTS=0.25
+LARAOWL_KEEP_HTTP_ERRORS=true
+LARAOWL_KEEP_SLOW_MS=500
+LARAOWL_SAMPLE_COMMANDS=1
+LARAOWL_SAMPLE_TASKS=1
+LARAOWL_SAMPLE_EXCEPTIONS=1
+```
+
+All four sampling fractions default to `1` and accept values from `0` to `1`. A framework sampler can discard a span before the SDK sees it. Keeping slow and failed requests more often than successful ones can inflate the error rate and P95 you see in [Insights](/investigation/performance-insights).
+
+To suppress a whole category, set the corresponding flag to `true`. Choose from `LARAOWL_IGNORE_QUERIES`, `LARAOWL_IGNORE_CACHE`, `LARAOWL_IGNORE_MAIL`, `LARAOWL_IGNORE_NOTIFICATIONS` and `LARAOWL_IGNORE_OUTGOING`. Review [field-level controls](/sdks/privacy) before disabling a category entirely.

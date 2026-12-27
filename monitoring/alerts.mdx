@@ -1,0 +1,87 @@
+---
+title: "Alerts"
+description: "Choose which problems trigger notifications, where to send them and how to check delivery."
+---
+
+## Set up your first alert
+
+1. In a test project, open **Project Settings → Integrations** and add a destination your team controls.
+2. In **Project Settings → Alerts → Alert Rules**, enable a **New exception** rule for that destination. Check its environment filter, priority and schedule.
+3. Report a new synthetic exception in the test application. Find it in [Issues](/investigation/issues), then check **Delivery log** and the destination.
+4. Review quiet hours, throttling and [personal notifications](/investigation/explore#alert-inbox) before using the same setup in production.
+
+## Notification channels
+
+Connect one or more channels in **Project Settings → Integrations**:
+
+| Channel | What you get |
+|---|---|
+| **Slack** | Rich block messages with action buttons |
+| **Discord** | Embedded messages with fields |
+| **Telegram** | Markdown-formatted bot messages |
+| **Email** | A configured address for integration alerts |
+| **Webhooks** | JSON payload delivered to any endpoint |
+
+<Info>
+  For Community, configure [mail on the LaraOwl server](/self-hosting/configuration#mail-for-alerts-and-team-invitations) before relying on email alerts or invitations.
+</Info>
+
+## Project and personal settings
+
+Open **Project Settings → Alerts**. Owners and admins use **Alert Rules** to choose triggers, priority, destinations and escalation. Enable **Email** on a rule to send incident messages to eligible verified members. Use **Schedule** for quiet hours or temporary maintenance. Review **Delivery log** to check what happened to a notification.
+
+In **My Preferences**, choose which project messages reach your verified email address. This does not change another member's settings. A separately configured email integration has its own destination. If your mail app offers one-click unsubscribe, using it stops project alert emails for your membership. You can enable them again in **My Preferences**.
+
+Check **Issues** for grouped errors. Issue numbering starts at 1 for each project. Use the complete project link when sharing an issue. Moving code to a different line in the same file keeps the same group when the function and normalized message stay the same. Changes to the exception class, code, environment, service, file or call path can start a new group. Existing issues keep their numbers. The first report after a grouping update may open a new issue.
+
+## Alert triggers
+
+Enable the triggers you care about in **Project Settings → Alerts → Alert Rules**.
+
+- **New exception** reports an error that starts a new group.
+- **High latency** reports slow operations.
+- **Site outage** reports a failed uptime check.
+- **Missed heartbeat** reports a check-in that is overdue.
+- **Failed job** helps you investigate [background work](/monitoring/background-work) that failed.
+- **Release exception** reports exceptions associated with a release.
+- **Performance anomaly** can signal [a release regression](/investigation/releases#detect-regressions) or an [automated anomaly](/investigation/performance-insights#automated-anomaly-detection).
+- **Flow observation** forwards [fulfilment observations](/monitoring/flows#understand-the-timeline) such as missing telemetry, reported failures and corrections to selected integrations.
+- **Error spike** triggers when errors exceed a threshold within the configured time window.
+
+<Tip>
+  Repeated observations can share a notification. Compare the occurrence count in **Issues** with the delivery history when investigating a burst.
+</Tip>
+
+## Monitor availability
+
+In **Project Settings**, set **Project URL** to a safe endpoint on the application you operate. Enable **Uptime Monitoring** and choose the **Uptime Check Interval**. Save the settings and check **Uptime** after the next scheduled check. On Community, verify the [server scheduler](/self-hosting/installation#required-background-processes) runs.
+
+A successful GET to one URL cannot verify an entire checkout or queue. Pair uptime with a [scheduled heartbeat](/monitoring/background-work#check-commands-and-scheduled-tasks) for background processing. If the check fails, look at the response status and reachability from the monitoring server.
+
+## Performance thresholds
+
+Set budgets for the following operations. LaraOwl can create an issue when recorded work exceeds the configured threshold.
+
+- Route response-time limits
+- Job execution-time limits
+- Query execution-time limits
+- Command runtime limits
+
+Configure these in **Project Settings → Thresholds**.
+
+## Recommended setup
+
+<Steps>
+  <Step title="Connect a channel">
+    In **Project Settings → Integrations**, connect Slack, Discord, Telegram, email, or a webhook.
+  </Step>
+  <Step title="Enable triggers">
+    In **Project Settings → Alerts → Alert Rules**, turn on the triggers relevant to the project (start with new exceptions and uptime down).
+  </Step>
+  <Step title="Set thresholds">
+    In **Project Settings → Thresholds**, define response-time, query, job, and command budgets.
+  </Step>
+  <Step title="Tune throttling">
+    Choose a notification interval and review the project schedule.
+  </Step>
+</Steps>

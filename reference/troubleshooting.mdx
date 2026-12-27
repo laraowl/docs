@@ -1,0 +1,162 @@
+---
+title: "Troubleshooting"
+description: "Diagnose and fix common LaraOwl issues."
+---
+
+Start with a fresh test request. Note the project, service, server URL, time and HTTP status. Keep credentials and real customer data out of diagnostic reports.
+
+## First steps
+
+| Symptom | Check first |
+| --- | --- |
+| No new records | [Check application and server delivery](#data-isnt-showing-up-in-the-dashboard). |
+| Records appear only after a refresh | [Check live updates](#the-dashboard-doesnt-update-in-real-time). |
+| A header, size or count is missing | [Read request measurements](/investigation/requests#why-can-a-field-be-empty). |
+| An error is missing from Open | [Check issue status and grouping](/investigation/issues#find-the-right-issue). |
+| Source lines or a release are missing | Check [source capture](/sdks/privacy#show-code-around-a-stack-frame) and [release metadata](/investigation/releases#identify-the-application). |
+| HTTP delivery failed | [Look up the status code](/reference/ingestion#retry-a-delivery). |
+
+For **Community**, check the LaraOwl server logs from its installation directory. On **Cloud**, check [team storage and intake status](/getting-started/cloud) and the sending application's logs.
+
+<CodeGroup>
+```bash Composer
+tail -n 100 storage/logs/laravel.log
+```
+
+```bash Docker
+docker compose ps
+docker compose logs --tail=100 app horizon reverb
+```
+</CodeGroup>
+
+## Data isn't showing up in the dashboard
+
+1. Open a route that reaches the monitored application. Select the correct team, project and time window. Reload the list.
+2. Confirm the running application has the intended base URL and key. Check that `LARAOWL_ENABLED` is not false and `LARAOWL_SAMPLE_REQUESTS` is above zero.
+3. Check the SDK in the **monitored application**.
+
+<Tabs>
+  <Tab title="PHP">
+    Check `composer show laraowl/client` and compare published configuration with the installed package. Refresh the config cache and restart persistent processes. If you selected [an explicit Laravel queue](/sdks/laravel-php#queue-delivery), check that worker.
+  </Tab>
+  <Tab title="Go">
+    Confirm the application calls `owlweb.InstallFromEnv` before building, handles the returned error and has one tracer provider. If you own the client, check `client.Stats()` for drops.
+  </Tab>
+  <Tab title="Rust">
+    Look for `LaraOwl disabled` on startup. Check the process environment and the binary you deployed. A manual integration must await `client.flush()` before a short-lived process exits.
+  </Tab>
+</Tabs>
+
+Check [the sender's delivery limits](/sdks/delivery). An asynchronous receiver can return HTTP 200 before the new record appears. The server commands below apply to Community.
+
+<AccordionGroup>
+  <Accordion title="The queue worker isn't running">
+    On an asynchronous LaraOwl server, confirm a worker is listening on the configured queue. If needed, start a server worker.
+
+    ```bash
+    php artisan queue:work        # or: php artisan horizon
+    ```
+
+    Under Docker, check the worker container: `docker compose ps` and `docker compose logs horizon`.
+  </Accordion>
+  <Accordion title="The client can't reach the server">
+    From the **monitored** application's host, confirm `LARAOWL_SERVER_URL` is reachable and returns a response:
+
+    ```bash
+    curl -I https://your-laraowl-server.com
+    ```
+
+    Check for firewalls, DNS, or a self-signed certificate blocking the request.
+  </Accordion>
+  <Accordion title="The ingestion key is wrong, expired or revoked">
+    Check the key prefix and expiry in **Project Settings → API Keys**. If you lost the key, [create a replacement](/reference/ingestion#create-and-rotate-an-ingestion-key). Refresh the monitored application configuration and restart its workers.
+  </Accordion>
+  <Accordion title="Failed jobs are piling up">
+    On the LaraOwl server, inspect failed jobs before retrying any work.
+
+    ```bash
+    php artisan queue:failed
+    ```
+
+    Check `storage/logs/laravel.log` or Horizon for the underlying exception. Inspect the [inbox and outbox](/reference/ingestion#recover-a-delivery) separately for quarantined work. Replaying a batch after receipt expiry can duplicate data.
+  </Accordion>
+</AccordionGroup>
+
+## The dashboard doesn't update in real time
+
+If a page refresh shows fresh data, check the browser connection. For Community, run the following checks on the LaraOwl server. Live updates depend on Reverb and the `VITE_` build variables.
+
+<AccordionGroup>
+  <Accordion title="Reverb isn't running">
+    Start (or restart) the WebSocket server:
+
+    ```bash
+    php artisan reverb:start
+    ```
+
+    Under Docker, check the `reverb` container logs: `docker compose logs -f reverb`.
+  </Accordion>
+  <Accordion title="The browser can't open the WebSocket">
+    Open your browser's developer console and look for a failed WebSocket connection. Confirm:
+
+    - `VITE_REVERB_HOST` points at your WebSocket hostname (for example `ws.your-domain.com`).
+    - DNS for that hostname resolves and its SSL certificate is valid.
+    - `VITE_REVERB_SCHEME` is `https`/`wss` in production.
+
+    Remember: `VITE_` variables are baked in at build time — rebuild assets (`npm run build`) or rebuild the Docker image after changing them.
+  </Accordion>
+  <Accordion title="Broadcasting isn't set to Reverb">
+    Confirm `BROADCAST_CONNECTION=reverb` in `.env`, then clear the config cache.
+  </Accordion>
+</AccordionGroup>
+
+## Common errors
+
+Run these checks on your **Community server**.
+
+<AccordionGroup>
+  <Accordion title="Unable to locate file in Vite manifest">
+    Frontend assets haven't been compiled. Build them:
+
+    ```bash
+    npm run build
+    ```
+  </Accordion>
+  <Accordion title="No application encryption key has been specified">
+    On a brand-new Community installation, generate the server key once. For an existing installation, restore the original key from your secret store to preserve access to encrypted data.
+
+    ```bash
+    php artisan key:generate
+    ```
+  </Accordion>
+  <Accordion title="SQLSTATE / could not connect to database">
+    Verify your `DB_*` credentials. Under Docker, `DB_HOST` must be the `db` service name, not `127.0.0.1`. Confirm the database container is healthy: `docker compose ps`.
+  </Accordion>
+  <Accordion title="Changes to .env aren't taking effect">
+    Cached configuration overrides `.env`. Clear it with `php artisan optimize:clear`. For `VITE_` variables, rebuild the frontend as well.
+  </Accordion>
+</AccordionGroup>
+
+## FAQs
+
+<AccordionGroup>
+  <Accordion title="Can I monitor multiple applications with one server?">
+    Yes. Create a separate **project** for each application. Each project gets its own dashboard, ingestion keys, alert rules, and retention policy.
+  </Accordion>
+  <Accordion title="How do I control how long data is kept?">
+    Set a per-project retention policy in **Project Settings** (1, 3, 7, 14, 30, 60, 90 days, or never delete). A daily scheduled job prunes data automatically — make sure the [scheduler](/self-hosting/installation#scheduler-cron-entry) is running.
+  </Accordion>
+  <Accordion title="Does the client package slow down my application?">
+    The SDK spends time capturing, filtering and buffering events. Current SDKs support [automatic background delivery](/sdks/delivery). Measure latency, memory and dropped events with representative traffic on your own service.
+  </Accordion>
+  <Accordion title="How do I create additional users?">
+    Invite team members from within the dashboard (team invitations are sent by email — configure [mail](/self-hosting/configuration#mail-for-alerts-and-team-invitations) first). To create a user from the CLI, use Tinker as shown in the [installation guide](/self-hosting/installation#docker).
+  </Accordion>
+  <Accordion title="Why is public registration disabled?">
+    The Community `.env.example` sets `ALLOW_REGISTRATION=false`. Set it explicitly on the server, because omitting the variable can enable registration. Set it to `true` only when you intend to allow public sign-ups. Refresh cached configuration and verify the sign-up page in a signed-out browser.
+  </Accordion>
+</AccordionGroup>
+
+## Still stuck?
+
+Open an issue on the [GitHub repository](https://github.com/laraowl/laraowl/issues) with your LaraOwl version, install method (Docker or Composer), and the relevant log output.

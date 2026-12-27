@@ -1,0 +1,50 @@
+---
+title: "Investigate and resolve an issue"
+sidebarTitle: "Issues and exceptions"
+description: "Read a stack trace, identify affected releases, assign a fix and share a useful Markdown report."
+---
+
+**Exceptions** shows individual reported errors. **Issues** groups related occurrences so a team can track one problem, assign it and follow its history. Several failed requests can belong to one issue. A server can also return HTTP 500 without reporting an exception.
+
+## Find the right issue
+
+Open **Issues** in the same project. Start with **Open**. If the error appears in **Exceptions** but you cannot find it, switch to **All**, clear other filters and search for the class or message. Check the environment, service and last occurrence. An existing group may already have a different status.
+
+Issue numbers belong to one project. Share the complete link when referring to issue `#3`. The class, code, normalized message, file, function, call path and service context can affect grouping. A line-number change alone can leave the group intact.
+
+## Read the latest occurrence
+
+<Steps>
+  <Step title="Start with the error and version">
+    Read the exception class and message. Check the runtime and Laravel badges. Use **Management** to compare the first and last timestamps, their linked releases and the total number of occurrences.
+  </Step>
+  <Step title="Find the first frame you own">
+    Expand an application frame. Read the file name, line number and highlighted code if available. Expand grouped vendor frames when you need to understand how the framework called your code.
+  </Step>
+  <Step title="Reconstruct the request">
+    Inspect **Request**, filtered headers, request fields and **Trace events** where available. Match them to the [original request](/investigation/requests). Background jobs may have no HTTP request.
+  </Step>
+</Steps>
+
+<img className="owl-figure" src="/images/exception.svg" alt="Example OrderUnavailable exception in Inventory.php. The highlighted throw on line 43 follows a quantity check on line 42." />
+
+In this PHP example, line 43 tells you where the error surfaced. Line 42 tells you which condition to reproduce. Check where the available stock came from. If the preceding inventory call timed out, verify whether the handler treated a missing value as zero before concluding that stock ran out.
+
+<Note>
+  Stack frames can be present without code. [Enable source capture](/sdks/privacy#show-code-around-a-stack-frame) only in the monitored application when appropriate. Go and Rust need readable source files matching the binary. A new setting cannot fill in old occurrences.
+</Note>
+
+## Share a report
+
+Select **Copy as Markdown** to copy the report directly. It can include the latest error, runtime, release, stack frames, excerpts, request details and trace events when available. Paste it into a private editor and remove any sensitive information before sharing it with a teammate or an AI assistant.
+
+Add the expected result and reproduction steps. For example, “One checkout should reserve an item once. In staging, submit the order with a single item and compare the inventory span with the previous release.”
+
+## Assign and close the issue
+
+1. In **Management**, set **Priority** and **Assignee**. Add a comment with the reproduction steps or a link to the fix.
+2. Deploy the fix and verify the same operation succeeds. Check [Insights → Releases](/investigation/releases) to confirm the new version has traffic.
+3. Change **Status** to **Resolved**. When the version selector appears, choose **Fixed in** and select **Resolve**. Choose **No version specified** if you cannot verify the version.
+4. Watch for new occurrences. When a resolved issue returns, check **Regressed in** and follow the release link to compare affected versions.
+
+Use [alerts](/monitoring/alerts) to notify the team about new exceptions and regressions.

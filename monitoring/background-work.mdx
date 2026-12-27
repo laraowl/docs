@@ -1,0 +1,38 @@
+---
+title: "Monitor background work"
+sidebarTitle: "Jobs and scheduled tasks"
+description: "Separate queue delays from slow job execution and check whether a scheduled task, email or notification actually ran."
+---
+
+When a receipt arrives late, start with **Jobs**. Find the matching job and check dispatch time, first attempt, execution duration and any retries. Follow the trace back to the request that queued it.
+
+<img className="owl-figure" src="/images/queue.svg" alt="An example job spends eight seconds waiting and three seconds running, for eleven seconds from dispatch to completion." />
+
+In the example, improving the job's three-second handler alone will leave eight seconds of waiting. Check whether the job had a deliberate delay, then check worker capacity and the queue name.
+
+## Read queue health
+
+Open **Insights → Overview → Queue health**. Wait time requires matching dispatch and first-attempt records. A retry counts as another attempt. Long waits with short execution times suggest a backlog or a scheduled delay. Repeated failures call for [exception details](/investigation/issues) before adding workers.
+
+For live counts, set this in the **monitored application**. Replace the example names with queues on its default connection.
+
+```dotenv
+LARAOWL_MONITOR_QUEUES=default,orders
+```
+
+Run the application's scheduler every minute. Use one scheduler to report the complete queue list for a shared project. The driver determines whether pending, delayed and reserved counts are available. [Check snapshot freshness](/investigation/performance-insights#queue-health) before interpreting an empty graph.
+
+## Check commands and scheduled tasks
+
+| Question | Where to check |
+| --- | --- |
+| Did a command exit successfully? | **Commands** for its exit code, time and related errors |
+| Did the scheduled execution start? | **Scheduled Tasks** for its last observed run and outcome |
+| Did the scheduler stop reporting? | [Heartbeat alerts](/monitoring/alerts) and the monitored host's scheduler logs |
+| Did the worker send the message? | **Mail**, **Notifications** and the related job attempt. Confirm final delivery with your provider. |
+
+PHP observes supported Laravel events. Go registers scheduler listeners. Rust records tasks that emit spans. If you do not have a publish span or your service needs an explicit heartbeat, see [native event attributes](/sdks/native-integrations#choose-events).
+
+## Follow an order through retries
+
+Use [Flows](/monitoring/flows) for an operation that spans requests, workers and third-party callbacks. A queue attempt tells you that code ran. A business transition such as `prepared` records the outcome your application reported. Investigate a missing transition before replaying a job that might charge a customer twice.

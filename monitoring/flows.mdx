@@ -29,11 +29,11 @@ For example, if the last step is **Queued**, check the Python service. After the
 | **Conflicting reports** | Both terminal outcomes arrived, or a terminal time predates the start. Verify IDs and clocks. |
 | **Completed** or **Completed late** | Compare the reported delivery time with the deadline. A late report can correct an earlier observation. |
 
-Enable **Flow observation** under **Project Settings → Alerts → Alert Rules** to forward observations to your [integrations](/alerts). Keep the [server scheduler](/installation#scheduler-cron-entry) running for deadline checks.
+Enable **Flow observation** under **Project Settings → Alerts → Alert Rules** to forward observations to your [integrations](/monitoring/alerts). Keep the [server scheduler](/self-hosting/installation#scheduler-cron-entry) running for deadline checks.
 
 ## Send an event
 
-Use a server-side process and a [project ingestion key](/ingestion#create-and-rotate-an-ingestion-key). Send JSON to `POST /api/flows/events`. Both Flow endpoints accept up to 16 KiB per request. Keep the definition version in the payload.
+Use a server-side process and a [project ingestion key](/reference/ingestion#create-and-rotate-an-ingestion-key). Send JSON to `POST /api/flows/events`. Both Flow endpoints accept up to 16 KiB per request. Keep the definition version in the payload.
 
 This example runs on a sending host with Node.js and the server URL and key in its environment. Call it once for a new test run. To retry, reuse the saved request body.
 
@@ -83,7 +83,19 @@ const health = {
 };
 ```
 
-Report health independently of events, for example once a minute. Set `healthy` to `false` if the sender loses evidence. A working application alone does not prove that it can deliver telemetry. Health reports have a separate limit of 120 requests per project per minute. See [server limits and retention](/configuration#telemetry-limits).
+Report health independently of events, for example once a minute. Set `healthy` to `false` if the sender loses evidence. A working application alone does not prove that it can deliver telemetry. Health reports have a separate limit of 120 requests per project per minute. See [server limits and retention](/self-hosting/configuration#telemetry-limits).
+
+## Send transitions from Go or Rust
+
+Use a client you own when reporting business steps. Both native integrations support the `fulfilment` version 1 contract. The service name identifies a role in the [step table](/monitoring/flows#understand-the-timeline). Installing an SDK does not create business transitions automatically.
+
+| Operation | Go | Rust |
+| --- | --- | --- |
+| Send an event | `client.Flow(ctx, event)` | `client.flow(event).await` |
+| Report sender health | `client.FlowHealth(ctx, healthy)` | `client.flow_health(healthy).await` |
+| Event time | `FlowEvent.OccurredAt` as `time.Time` | `FlowEvent.occurred_ms` as Unix milliseconds |
+
+Store the run ID, event ID, step, attempt, occurrence time and optional trace ID in your application outbox. Retry delivery of the same fact with the same values. Change the attempt and event ID for a new business attempt. Handle the returned error and keep the original fact until acknowledgement. Set `LARAOWL_FLOW_SPOOL` to a private writable directory for Flow recovery.
 
 ## Buffer events in Laravel
 

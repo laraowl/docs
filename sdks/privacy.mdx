@@ -1,0 +1,127 @@
+---
+title: "Control what each SDK sends"
+sidebarTitle: "Privacy and redaction"
+description: "Choose which diagnostics leave your application, test the result with synthetic data and prevent accidental disclosure."
+---
+
+Set capture options **inside each monitored application**. If three services send to one project, configure all three. A project administrator can manage access and retention. Server-side filtering cannot recover information that the SDK omitted.
+
+<img className="owl-figure" src="/images/privacy.svg" alt="With only quantity allowed, the SDK sends quantity 3 and omits the customer email, cookie and source code." />
+
+## Start with the defaults
+
+In the current PHP, Go and Rust SDKs, source excerpts are off and the other capture switches are on. Filters still apply. The payload field list starts empty.
+
+| Setting | What it controls |
+| --- | --- |
+| `LARAOWL_CAPTURE_STACK` | Stack frames with file and line information when available |
+| `LARAOWL_CAPTURE_SOURCE_CODE` | Lines around a frame, off by default |
+| `LARAOWL_CAPTURE_EXCEPTION_MESSAGES` | Exception message text |
+| `LARAOWL_CAPTURE_LOG_MESSAGES` | Log message text. You still need a log source. |
+| `LARAOWL_CAPTURE_USER` | User records and user identifiers |
+| `LARAOWL_CAPTURE_IP` | Client or peer address as observed by the application |
+| `LARAOWL_CAPTURE_HEADERS` | Selected request and response headers |
+| `LARAOWL_CAPTURE_QUERY_STRING` | Query string diagnostics |
+| `LARAOWL_CAPTURE_CONTEXT` | Additional context on supported records |
+| `LARAOWL_CAPTURE_PAYLOAD` | Approved request fields |
+| `LARAOWL_CAPTURE_SQL` | SQL text. Go and Rust fall back to operation and collection names when available. |
+| `LARAOWL_CAPTURE_CACHE_KEYS` | Cache keys from supported events. Sensitive keys stay hidden. |
+| `LARAOWL_CAPTURE_SERVER` | Server name |
+| `LARAOWL_CAPTURE_EXECUTION_IDS` | Execution and worker identifiers |
+
+## Check activity labels
+
+Send a test request that reads a cache entry such as `catalog:42`. Open **Requests**, select the request and compare the URL, query template and cache store with your application. Go and Rust read the `cache.key` span attribute when available. Missing or sensitive keys appear as redacted.
+
+To hide infrastructure details and cache keys, set these variables in the monitored application and restart its workers. Refresh cached Laravel configuration first if you use PHP.
+
+```dotenv
+LARAOWL_CAPTURE_CACHE_KEYS=false
+LARAOWL_CAPTURE_EXECUTION_IDS=false
+LARAOWL_CAPTURE_SERVER=false
+```
+
+Omitting execution IDs can limit grouping by worker or execution. Trace and span IDs still link related records. Check a new request after changing capture settings. Previously stored fingerprints cannot recover the original labels.
+
+## User profiles
+
+By default, project members can see the authenticated user's ID, name and email when available. Set these options in the monitored application before sending traffic.
+
+```dotenv
+LARAOWL_CAPTURE_USER=true
+LARAOWL_CAPTURE_USER_ID=true
+LARAOWL_CAPTURE_USER_NAME=true
+LARAOWL_CAPTURE_USER_EMAIL=true
+LARAOWL_HASH_USER_ID=false
+```
+
+Set either of the first two options to `false` to omit the profile and its request references. Name and email can be disabled separately. For pseudonymous tracking, enable `LARAOWL_HASH_USER_ID` and supply a private random `LARAOWL_USER_HASH_KEY`. The SDK uses HMAC-SHA256 and omits name and email. Without a key it omits the identity entirely. Use a different key per project and the same key across services that share an identity namespace.
+
+Changes apply to future telemetry. Previously collected records remain until deleted or expired. Check custom logs and request fields separately.
+
+Laravel PHP reads the authenticated user's identifier, name and email. A custom `LaraowlClient::user()` resolver may provide `id`, `name` and `username` (the email address). Rebuild cached configuration after updating the SDK.
+
+Laravel Go supplies the authenticated ID. When only the ID is available, call `owl.Identify(r.Context(), id, name, email)` in your authenticated handler with the Laravel tracer provider installed. It reads no database tables. Existing `user.id`, `user.name` and `user.email` request span attributes also work.
+
+Laravel Rust reads the authenticated user ID from the web session. When only the user ID is available, call `laraowl::identify(&id, &name, &email)` in your authenticated handler with tracing installed. Existing `user.id`, `user.name` and `user.email` request span attributes also work.
+
+## Limit sensitive details
+
+For a service that handles customer information, start with a test project and decide what you actually need. This example keeps stack locations and turns off messages, identifiers and request details.
+
+```dotenv
+LARAOWL_CAPTURE_STACK=true
+LARAOWL_CAPTURE_SOURCE_CODE=false
+LARAOWL_CAPTURE_EXCEPTION_MESSAGES=false
+LARAOWL_CAPTURE_LOG_MESSAGES=false
+LARAOWL_CAPTURE_USER=false
+LARAOWL_CAPTURE_IP=false
+LARAOWL_CAPTURE_CONTEXT=false
+LARAOWL_CAPTURE_QUERY_STRING=false
+LARAOWL_CAPTURE_HEADERS=false
+LARAOWL_CAPTURE_PAYLOAD=false
+LARAOWL_IGNORE_QUERIES=true
+```
+
+If you need query operations in Go or Rust, leave query capture enabled and set `LARAOWL_CAPTURE_SQL=false` to omit SQL templates. Avoid credentials in URLs, route names, free text, custom events and labels. Filters cannot recognize every secret.
+
+## Allow specific request fields
+
+To allow a small integer and a boolean, change these values in the application environment. Enable only the capture categories you need.
+
+```dotenv
+LARAOWL_CAPTURE_PAYLOAD=true
+LARAOWL_PAYLOAD_FIELDS=quantity,is_trial
+```
+
+- **PHP** filters supported request fields. Keep the [redaction lists](/sdks/laravel-php#mask-sensitive-data) intact when adding exclusions.
+- **Go** reads already parsed POST form values. **Rust** reads buffered JSON up to 16 KiB. Neither SDK should consume a streaming body to collect telemetry.
+- Both native integrations apply the field list to supported payload, query and context values. They also accept approved span attributes such as `laraowl.payload.quantity`. Redaction takes precedence.
+
+## Show code around a stack frame
+
+For a test service with approved source files, enable both switches. For Go and Rust, also set `LARAOWL_SOURCE_ROOT` to the readable source directory matching the deployed binary.
+
+```dotenv
+LARAOWL_CAPTURE_STACK=true
+LARAOWL_CAPTURE_SOURCE_CODE=true
+```
+
+For example, if the deployed native sources are under `/srv/app`, use `LARAOWL_SOURCE_ROOT=/srv/app`. A binary-only deployment may still have file and line information without source excerpts.
+
+<Warning>
+  A snippet can include secrets from adjacent lines. Project members may copy snippets into [Markdown reports](/investigation/issues#share-a-report). Review access and keep source capture off unless you need it.
+</Warning>
+
+## Verify the policy
+
+1. Refresh Laravel's cached configuration or restart each native service.
+2. Send one synthetic request to an existing test route. Use `quantity=3` and a harmless extra field such as `example_note=test`.
+3. Inspect the new occurrence in **Requests**, including **Headers** and the captured payload if available. Verify the extra field is absent. Check a newly reported test exception for stack and code visibility.
+4. Repeat for every service. Changing a switch affects future captures. Existing records and previously queued batches retain their original content.
+
+## Upgrade an existing PHP application
+
+Run `composer show laraowl/client` in the monitored application. PHP client `v1.2.2` defaults to source capture on, payload capture off and `https://laraowl.test` as the destination. It does not support every switch above. Set the intended server URL and `LARAOWL_CAPTURE_SOURCE_CODE=false` explicitly before testing.
+
+Compare your published `config/laraowl.php` with `vendor/laraowl/client/config/laraowl.php`. Merge new options into any customized file, refresh the config cache and restart workers. Test again with new records before rolling out the change.

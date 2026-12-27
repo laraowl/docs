@@ -1,0 +1,32 @@
+---
+title: "See your first request"
+sidebarTitle: "Quick start"
+description: "Connect one application and verify the route, status and duration of a request you recognize."
+---
+
+<Steps>
+  <Step title="Choose where your data goes">
+    Sign in to [LaraOwl Cloud](https://app.laraowl.com) or open your [Community server](/self-hosting/installation). If a teammate already created a project, ask them for access.
+  </Step>
+  <Step title="Create an ingestion key">
+    Choose your team, select **New Application** or open an existing project, then go to **Project Settings → API Keys**. Select **Create key** and save the value in your application's secret manager. [Review project setup](/getting-started/projects) if you don't see these controls.
+  </Step>
+  <Step title="Install one SDK">
+    Follow the guide for the application you want to monitor. Review [privacy settings](/sdks/privacy) before sending live traffic.
+
+    - [Laravel PHP with Composer](/sdks/laravel-php) · [Packagist v1.3.0](https://packagist.org/packages/laraowl/client#v1.3.0)
+    - [Laravel Go with Go modules](/sdks/laravel-go) · [pkg.go.dev v0.1.0](https://pkg.go.dev/github.com/laraowl/laraowl-go@v0.1.0/laravel)
+    - [Laravel Rust with Cargo](/sdks/laravel-rust) · [crates.io 0.1.0](https://crates.io/crates/laraowl/0.1.0)
+
+    For Community, set the server URL before adding the key. Restart the application after configuring it.
+  </Step>
+  <Step title="Send one test request">
+    Open a safe, existing route in your application, such as a product list. Note the time, path and HTTP status. In LaraOwl, open **Requests**, choose the last hour and select the route, then the matching occurrence.
+  </Step>
+</Steps>
+
+<Check>
+  You should see the method, status and duration. A static file served directly by a web server never reaches Laravel. If the list is empty, [check the connection](/reference/troubleshooting#data-isnt-showing-up-in-the-dashboard).
+</Check>
+
+Next, [read the request timeline](/investigation/requests) or [connect another service](/sdks/native-integrations).

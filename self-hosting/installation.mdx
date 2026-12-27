@@ -15,7 +15,7 @@ There are two supported ways to run the LaraOwl server. Choose the one that fits
 </CardGroup>
 
 <Note>
-  Before you begin, confirm your environment meets the [server requirements](/server-requirements).
+  Before you begin, confirm your environment meets the [server requirements](/self-hosting/requirements).
 </Note>
 
 ## Docker
@@ -53,7 +53,7 @@ Docker runs **FrankenPHP Classic** on PHP 8.4. Laravel boots for each HTTP reque
     ```
 
     <Info>
-      Keep the service names `db`, `redis` and `reverb`. PostgreSQL is the default. For MySQL, [configure the Compose override](/configuration#mysql-with-docker) before starting the stack.
+      Keep the service names `db`, `redis` and `reverb`. PostgreSQL is the default. For MySQL, [configure the Compose override](/self-hosting/configuration#mysql-with-docker) before starting the stack.
     </Info>
   </Step>
   <Step title="Point your DNS">
@@ -98,7 +98,7 @@ Docker runs **FrankenPHP Classic** on PHP 8.4. Laravel boots for each HTTP reque
     ]);
     ```
 
-    Exit Tinker and [sign in](/quickstart). The first account is the instance operator.
+    Exit Tinker and [sign in](/getting-started/quickstart). The first account is the instance operator.
   </Step>
 </Steps>
 
@@ -124,7 +124,7 @@ Install LaraOwl directly onto your own PHP and database stack. With this method 
     php artisan key:generate
     ```
 
-    Configure your database connection in `.env`. See [Configuration](/configuration) for the full list of variables.
+    Configure your database connection in `.env`. See [Configuration](/self-hosting/configuration) for the full list of variables.
   </Step>
   <Step title="Run migrations">
     ```bash
@@ -148,7 +148,7 @@ Install LaraOwl directly onto your own PHP and database stack. With this method 
 
 ### FrankenPHP Classic in production
 
-For a production checkout, run `composer install --no-dev --optimize-autoloader` and `php artisan migrate --force` after configuring your environment. Install FrankenPHP with the [required PHP extensions](/server-requirements#required-php-extensions). Serve only the `public` directory. Adjust the domains and project path in this `Caddyfile`.
+For a production checkout, run `composer install --no-dev --optimize-autoloader` and `php artisan migrate --force` after configuring your environment. Install FrankenPHP with the [required PHP extensions](/self-hosting/requirements#required-php-extensions). Serve only the `public` directory. Adjust the domains and project path in this `Caddyfile`.
 
 ```caddyfile
 {
@@ -192,7 +192,7 @@ For production, register Laravel's scheduler with cron instead of running `sched
 * * * * * cd /path/to/laraowl && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-The scheduler runs uptime checks every 30 seconds, checks [Flow deadlines](/flows) and [delivery recovery](/ingestion#recover-a-delivery) every minute, cleans up receipts hourly and prunes retained project records daily.
+The scheduler runs uptime checks every 30 seconds, checks [Flow deadlines](/monitoring/flows) and [delivery recovery](/reference/ingestion#recover-a-delivery) every minute, cleans up receipts hourly and prunes retained project records daily.
 
 ### Supervisor example
 
@@ -221,10 +221,10 @@ stdout_logfile=/var/log/laraowl/reverb.log
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Configuration" icon="gear" href="/configuration">
+  <Card title="Configuration" icon="gear" href="/self-hosting/configuration">
     Fine-tune your environment variables and services.
   </Card>
-  <Card title="Getting started" icon="rocket" href="/quickstart">
+  <Card title="Getting started" icon="rocket" href="/getting-started/quickstart">
     Create your first project and connect an application.
   </Card>
 </CardGroup>
