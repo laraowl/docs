@@ -42,7 +42,7 @@ For example, if an orders page repeatedly loads each order's customer, try eager
 
 ## Distributed tracing
 
-Select a trace link or enter a **Trace ID** and click **Load trace**. LaraOwl displays the first 200 stored events for that trace in the current project, sorted by event timestamp. The waterfall shows each event's offset from the earliest timestamp and its duration. Hover over a bar for its offset. Keep clocks synchronized across servers. You can look up a retained trace even when it has left the recent sample.
+Select a trace link or enter a **Trace ID** and click **Load trace**. LaraOwl fetches stored events in batches of 200 for that trace in the current project. The [interactive timeline](/investigation/requests#explore-the-timeline) groups linked events under their parents. Select a bar for its offset and duration, or drag across the ruler to inspect a shorter interval. Use **Slowest path** or **Possible N+1** to narrow the view when matching operations are available. The time breakdown here covers the trace across services. The table lists 50 events per page in timestamp order with missing timestamps last. Keep clocks synchronized across servers. You can look up a retained trace even when it has left the recent sample.
 
 ### Connect two services
 

@@ -22,6 +22,31 @@ Imagine a customer says checkout took three seconds. Start with the request they
 
 In this example, the inventory call accounts for most of the checkout time. The visible query takes only 12 ms. Inspect the rest of the inventory handler and its dependencies next. Adding the durations together would count nested work more than once.
 
+## Explore the timeline
+
+On the occurrence page, scroll to **Timeline**. Each bar starts at the event’s offset from the earliest captured timestamp. Its width represents the duration. A linked job can continue after the request finishes, so the full timeline can be longer than the request.
+
+- Expand a request or stage to inspect its children. Search for a table, route or service, or select an event type. Matching events keep their parent rows for context.
+- Move over the chart to read the elapsed time. Click the ruler to pin the cursor, or focus it and use the arrow keys. Press **Escape** while focused on the ruler to clear the pin.
+- Drag across the ruler to zoom into an interval. Use **+** or **−** to adjust the scale, the slider to move along the trace and **Fit** to restore the full range.
+- Select a row to see the start, duration, end and any captured service, source or span details. Choose **Focus** to zoom to that event.
+
+For example, filter by **query**, select the slowest statement and choose **Focus**. Clear the filter to see which other operations ran at the same time.
+
+Use **Fullscreen** to expand the chart. Press **Escape** to return. The page fetches 200 linked records at a time and renders the visible rows and a small buffer. Search covers all loaded records. If loading pauses after 50 additional pages, choose **Load more**. **Retry** resumes at the last successful page. Wait for loading to finish before relying on totals.
+
+### Find expensive operations
+
+- **Slowest path** highlights the sequence of non-overlapping operations with the greatest combined duration inside the request. The flame marks the largest contributor in that sequence. When only phase timings are available, the estimate uses phases. Confirm blocking in the application code, especially for asynchronous calls.
+- **Possible N+1** groups five or more matching SELECT statements in one execution. LaraOwl separates connections and call sites when captured. Open a highlighted query to check the source and look for database access inside a loop.
+- **Time breakdown** separates Database, Cache, External APIs and other measured events. Simultaneous calls in one category count once. Overlap across categories appears under **Concurrent**. **Unattributed** covers time outside measured operations, including missing instrumentation. Request percentages exclude separate executions such as downstream requests and jobs.
+
+### Compare two requests
+
+Choose **Compare requests** on a request occurrence. Pick a baseline from the project's 40 most recent requests or enter a request record ID. Matching endpoints appear first, fastest first within each group. A positive change means the current request took longer or made more calls. Check the largest increases, then inspect the matching events in the timeline. Stage times include their child operations, so adding the two would overstate the total.
+
+An em dash indicates unavailable timing. A marker can represent an event without a duration. **No timestamp** means the event cannot be placed on the ruler. Sampling, retention and missing stage measurements can leave gaps.
+
 ## Read the details
 
 | Field | How to interpret it |
@@ -41,7 +66,7 @@ In this example, the inventory call accounts for most of the checkout time. The 
     A stream may lack a known length. Some responses have no headers from the allowed set. Check `LARAOWL_CAPTURE_HEADERS` and [redaction rules](/sdks/privacy). Avoid buffering a large stream just to measure it.
   </Accordion>
   <Accordion title="The event counts differ from the timeline">
-    The counters describe local work. A [distributed trace](/sdks/native-integrations) can include several services. Go and Rust count child operations observed before the parent ends. Sampling, ignored categories, retention and the 200-event trace limit also affect what you see.
+    The counters describe local work. A [distributed trace](/sdks/native-integrations) can include several services. Go and Rust count child operations observed before the parent ends. Sampling, ignored categories, retention and partially loaded traces also affect what you see.
   </Accordion>
   <Accordion title="Some phases or versions are missing">
     The framework may omit a phase, a local build may lack module metadata or a binary may omit source files. Native clients can read measured `laraowl.bootstrap`, `laraowl.sending` and `laraowl.terminating` span attributes in microseconds. Leave unmeasured phases unset.
