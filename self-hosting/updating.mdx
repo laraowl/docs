@@ -13,6 +13,41 @@ Keep LaraOwl current to receive new features, security patches, and bug fixes. T
   **Back up your database before every update.** Migrations can alter schema and are not always reversible. Take a full database dump first.
 </Warning>
 
+## Upgrade from v1.4.0 to v1.5.0
+
+Upgrade the **LaraOwl server** before your applications. Keep the old SDKs running until all receivers can accept security events and dependency inventories.
+
+1. Back up the database, application key, storage, environment and queued work. Keep a copy of the current build. Drain workers and pause ingestion during the switch.
+2. Check available disk space. This upgrade has ten migrations covering security, reports, releases, alert ownership, failed requests and dependencies. PostgreSQL needs permission to create functions, triggers and indexes. Run migrations outside an enclosing transaction so the concurrent index can build.
+3. Follow the installation-specific steps below. For a manual deployment, run these commands in the new **server release directory** with your existing environment.
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+php artisan migrate --force
+php artisan config:cache
+php artisan migrate:status
+php artisan schedule:list
+```
+
+Restart the web process, workers, Reverb and scheduler on the same release. For Docker Compose, the app runs migrations on startup. Use the Compose steps below and check the scheduler with `docker compose exec schedule-worker php artisan schedule:list`. Keep one server scheduler running.
+
+### Verify the upgrade
+
+- Find a request captured before the update and send a new request from one application. Confirm that both appear in the same project. Older failed requests do not create new issues during migration.
+- Check [dependency monitoring](/monitoring/dependencies) and upgrade one instance first. Use [PHP v1.4.0](/sdks/laravel-php), [Go v0.2.0](/sdks/laravel-go) or [Rust v0.2.0](/sdks/laravel-rust). Check the reported environment, version and last refresh before rolling out to other instances.
+- If you must use a new SDK with an older receiver, set both flags below in the **monitored application** before you upgrade it. Older receivers can reject a mixed batch. Refresh configuration and restart long-running processes. Remove the overrides only when every receiver supports the new events.
+
+```dotenv
+LARAOWL_CAPTURE_SECURITY_EVENTS=false
+LARAOWL_DEPENDENCY_MONITORING=false
+```
+
+### Roll back safely
+
+Disable the new SDK reports or restore the previous application builds first. Pause intake, drain deliveries and stop the new workers. Restore a matching server build and database together. Reconcile writes since the backup before resuming intake. Reversing migrations can drop report summaries, issue links and inventory history.
+
 ## Upgrading to Community v1.4.0
 
 Follow the server upgrade steps below before connecting the new SDKs. Review the [Community v1.4.0 release notes](https://github.com/laraowl/laraowl/releases/tag/v1.4.0). If you are upgrading from an older version, also review the intervening migrations.

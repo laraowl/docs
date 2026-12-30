@@ -5,12 +5,16 @@ description: "Install the Go module, attach the Laravel adapter and check reques
 
 Use Go 1.27 or later. The integration targets `go.laravel.com` v0.5.0. The core client and Laravel adapter share one module. Have a [project ingestion key](/getting-started/projects) ready.
 
+<Note>
+  [Upgrade Community to v1.5.0](/self-hosting/updating) or confirm your Cloud receiver supports security events and inventory before updating the SDK. Review [capture settings](/monitoring/dependencies) in the monitored application.
+</Note>
+
 ## Install the module
 
-Install [LaraOwl Go v0.1.0](https://pkg.go.dev/github.com/laraowl/laraowl-go@v0.1.0/laravel). If you previously used a local checkout, run `go mod edit -dropreplace=github.com/laraowl/laraowl-go` beside `go.mod` first. Run the commands below in the application module.
+Install [LaraOwl Go v0.2.0](https://pkg.go.dev/github.com/laraowl/laraowl-go/laravel). If you previously used a local checkout, run `go mod edit -dropreplace=github.com/laraowl/laraowl-go` beside `go.mod` first. Run the commands below in the application module.
 
 ```bash
-go get github.com/laraowl/laraowl-go/laravel@v0.1.0
+go get github.com/laraowl/laraowl-go/laravel
 go list -m github.com/laraowl/laraowl-go
 ```
 
@@ -83,3 +87,9 @@ The runtime badge identifies the Go toolchain. A local module replacement can le
 </AccordionGroup>
 
 Continue with [a custom event](/sdks/native-integrations#add-a-custom-event) or [queue measurements](/monitoring/background-work).
+
+## Upgrade to Go SDK v0.2.0
+
+Update the module in the **monitored Go application**, review `go.mod` and `go.sum`, run `go test ./...` and rebuild the service. Restart the application and scheduler. The Laravel adapter schedules the inventory hourly. For standalone clients, call `client.ReportDependencies()` in a periodic background task outside request handling.
+
+The report uses the running binary's Go version and selected linked modules. Replacements, unversioned modules and modules outside the approved list are skipped. Check the deployed build in [Dependencies](/monitoring/dependencies).

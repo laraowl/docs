@@ -54,7 +54,8 @@
           "monitoring/background-work",
           "monitoring/flows",
           "monitoring/alerts",
-          "monitoring/security"
+          "monitoring/security",
+          "monitoring/dependencies"
         ]
       },
       {

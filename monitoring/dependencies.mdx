@@ -1,0 +1,69 @@
+---
+title: "Dependency monitoring"
+sidebarTitle: "Dependencies"
+description: "Find reported package versions, check support dates and verify a fix across deployed instances."
+---
+
+Open **Insights → Dependencies** and choose a service, environment and reporting instance. Check the last refresh before acting. During a rolling deployment, one instance may still run the previous release.
+
+## Read a finding
+
+1. Match the reported version to the running build. Check whether the package is direct or transitive. A lock file can describe a different installation.
+2. Open the advisory reference and review the affected versions, available fix and conditions. A version match alone cannot tell you whether the affected code ran.
+3. Test an update in your application and deploy it. Wait for the next inventory, then check every active instance. A missing or stale report leaves a gap in coverage.
+
+Managers can mute a finding for 1, 7 or 30 days with a reason. A mute does not change the installed version. Known support deadlines can trigger a warning within 90 days. Severity increases within 30 days and again after support ends. An unknown date gives no assurance about support.
+
+## Choose which vulnerabilities notify you
+
+In Community and Cloud, open **Project settings → Dependencies**. By default, **Send alerts for** and **Open issues for** both use **High and critical**. You can change them independently.
+
+| Package severity | In the report | Inbox alert by default | Opens an [issue](/investigation/issues) by default |
+| --- | --- | --- | --- |
+| High or critical | Yes | Yes | Yes |
+| Medium or low | Yes | No | No |
+| Unknown | Yes | No | No |
+
+Choose **Inherit** to use the team's **Default dependency alerts** setting. If the team also inherits, LaraOwl uses the server setting. Explicit choices stay in effect after an upgrade. For example, if the server still sets `LARAOWL_DEPENDENCY_ALERT_LEVEL=critical`, inheriting projects still receive only critical alerts.
+
+Open **Alerts → Vulnerable dependency** to choose environments and destinations. The default rule sends alerts to the inbox. Email and external integrations require separate setup. Runtime support warnings use the **Security** rules.
+
+Repeated checks of an unchanged finding do not send duplicate alerts. When fresh reports confirm that no active instance is affected, LaraOwl sends a resolution notice to the rules that alerted you, provided they are still enabled and the finding still qualifies. A missing inventory alone does not confirm a fix. If the vulnerability returns, LaraOwl can alert you again.
+
+## Configure the monitored application
+
+Use [PHP v1.4.0](/sdks/laravel-php), [Go v0.2.0](/sdks/laravel-go) or [Rust v0.2.0](/sdks/laravel-rust) with a compatible receiver. For Community, [upgrade the server first](/self-hosting/updating). The SDKs send inventories hourly when their scheduler runs. An unchanged inventory can send a heartbeat.
+
+| Application setting | Default | What it controls |
+| --- | --- | --- |
+| `LARAOWL_DEPENDENCY_MONITORING` | `true` | Scheduled inventory reports |
+| `LARAOWL_CAPTURE_RUNTIME_VERSIONS` | `true` | Runtime version reporting |
+| `LARAOWL_CAPTURE_DEPENDENCIES` | `true` | Supported package versions |
+| `LARAOWL_INSTANCE_ID` | Automatic | Optional stable identifier for one replica |
+
+Use distinct values such as `web-01` and `web-02` if hostnames change frequently. Keep credentials and customer data out of identifiers. A scheduler on one machine can only describe the build it runs. Review [privacy settings](/sdks/privacy) before enabling capture.
+
+## Refresh the Community server
+
+Cloud manages feed refreshes for you. On Community, run one scheduler and install PHP ZIP and DOM. Allow a writable temporary directory. The server downloads OSV and Packagist data and compares inventories locally. It also refreshes support information for PHP, Laravel, Go and Rust from upstream sources and endoflife.date.
+
+| Server setting | Default | What it controls |
+| --- | --- | --- |
+| `LARAOWL_DEPENDENCY_MONITORING` | `true` | Accept inventories and schedule checks |
+| `LARAOWL_ADVISORY_SYNC` | `true` | Schedule outbound feed refreshes |
+| `LARAOWL_INVENTORY_TTL_HOURS` | `48` | Mark instances stale after this period, minimum 24 hours |
+| `LARAOWL_DEPENDENCY_ALERT_LEVEL` | `high` | Default package alert threshold. Choose `critical`, `high`, `medium`, `low` (all rated findings) or `none`. |
+| `LARAOWL_MEDIUM_DEPENDENCY_ISSUES` | `false` | Open issues for medium findings too |
+
+Check the schedule on the **LaraOwl server** with `php artisan schedule:list`. Changed reports are reviewed every minute, with a full review daily. OSV and Packagist refresh hourly. Packagist runs at minute 23. The first run and the first successful run each week (starting Sunday UTC) download the full index to reconcile removals. Other runs download changes with a five-minute overlap from the start of the last successful request. A failed sync preserves the previous index and checkpoint. To rebuild manually, run `php artisan dependencies:packagist --full` on the LaraOwl server. Support data refreshes daily with hourly retries for failed sources.
+
+To refresh immediately, run the following on the **LaraOwl server**. With Compose, prefix each command with `docker compose exec schedule-worker`. The first three commands make outbound requests even if you have disabled scheduled sync.
+
+```bash
+php artisan dependencies:sync
+php artisan dependencies:packagist
+php artisan dependencies:lifecycle
+php artisan dependencies:review --all
+```
+
+If a refresh fails, check outbound HTTPS access and the last successful refresh for each source. Review the affected instance again after the next successful sync.
