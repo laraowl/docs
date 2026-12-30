@@ -5,6 +5,14 @@ description: "Investigate security findings in Issues, tune detection and manage
 
 Open **Issues** and select the **Security** filter. Open a finding to compare its evidence, confidence and observed impact with the request trace. **Insights** summarizes security activity for the project. Detection does not automatically block users.
 
+## Review account activity
+
+In **Project Settings → Security**, review sensitivity, recovery and notifications. Use shadow mode to observe detections without opening security incidents or sending their alerts. Compare the targeted path, preceding requests and account context before treating a finding as a confirmed incident. A shared IP may belong to several users.
+
+The current SDKs can report supported authentication, authorization and rate-limit outcomes. A single failed sign-in does not necessarily open an issue. To avoid counting a custom outcome twice, check whether the framework integration already reports it. You can disable these reports in the monitored service with `LARAOWL_CAPTURE_SECURITY_EVENTS=false`.
+
+For a confirmed false positive, scope a temporary rule to the relevant issue, route or field. The underlying request history stays available. For installed package versions and support dates, see [Dependency monitoring](/monitoring/dependencies).
+
 ## Threat detection
 
 LaraOwl checks available request data for patterns that can indicate the following threats.

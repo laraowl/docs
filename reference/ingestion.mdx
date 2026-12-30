@@ -15,6 +15,12 @@ Copy the key while the dialog is open. Later the list shows only its prefix. Kee
 2. Update `LARAOWL_TOKEN` in every sender, refresh cached configuration and restart long-running workers.
 3. Check that a new request appears in the intended project. Then select **Revoke** for the old key. Legacy project tokens keep working until you revoke them.
 
+## Keep failures and retries linked
+
+Community v1.5.0 accepts `security-event` records and the SDK inventory format in `custom-event` payloads under `inventory_v1`. Use the [SDK for your runtime](/getting-started/quickstart) to produce these reports.
+
+For custom senders, preserve event IDs on retries. Give the failure and its exception the same trace, service, environment and execution identifiers. Without a trace, use the same execution ID. Mark intermediate attempts with `will_retry: true` or `final: false`. Use `expected_failure: true` only for known outcomes. A separate unexpected exception can still create an [issue](/investigation/issues).
+
 ## Send native records
 
 For compatibility, send uncompressed JSON to `POST /api/records` or `POST /api/ingest`. Current servers also accept gzip on `POST /api/records` with `Content-Type: application/json` and `Content-Encoding: gzip`. Keep the decoded body within the configured size limit. Use `Authorization: Bearer <ingestion-key>` or `X-Laraowl-Token`. The server accepts a single record, a nonempty array or an object with a `records` property. Supply a record type in `t`. You can omit `v` or set it to `1`. Exceptions also accept versions `2` and `3`.

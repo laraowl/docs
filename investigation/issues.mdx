@@ -6,6 +6,14 @@ description: "Read a stack trace, identify affected releases, assign a fix and s
 
 **Exceptions** shows individual reported errors. **Issues** groups related occurrences so a team can track one problem, assign it and follow its history. Several failed requests can belong to one issue. A server can also return HTTP 500 without reporting an exception.
 
+## Investigate a failure without an exception
+
+A first HTTP 5xx response, failed job attempt, failed scheduled task or nonzero integer command exit can open an issue. A 4xx response or an error log alone does not trigger this rule. Alert thresholds still control when your team receives a notification.
+
+For a 503, open the linked request and check the route, execution phases and related events. A response without an exception may have no stack trace. If a matching exception arrives within 24 hours, LaraOwl can add its details to the same occurrence.
+
+**Issues** defaults to **Open** across all dates. Changing the dashboard time range does not hide older open issues. Select multiple issues to resolve, ignore or reopen them together.
+
 ## Find the right issue
 
 Open **Issues** in the same project. Start with **Open**. If the error appears in **Exceptions** but you cannot find it, switch to **All**, clear other filters and search for the class or message. Check the environment, service and last occurrence. An existing group may already have a different status.
