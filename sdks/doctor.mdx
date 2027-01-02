@@ -1,0 +1,83 @@
+---
+title: "LaraOwl Doctor"
+description: "Check SDK settings, inspect pending deliveries and test your project key without recording a monitoring event."
+---
+
+Run Doctor in the **monitored application**, on the host or container that sends records. Start offline to catch disabled monitoring, sampling rules and delivery problems. Add `--test` when you need to check connectivity and authentication.
+
+Doctor requires PHP SDK v1.4.1, Go SDK v0.2.1 or Rust SDK v0.2.1 or later. It uses the existing Cloud and Community ingestion route. You do not need a server upgrade for Doctor.
+
+## Run a check
+
+<Tabs>
+  <Tab title="Laravel PHP">
+    From the Laravel application root, use the same PHP environment and filesystem permissions as your application.
+
+    ```bash
+    php artisan laraowl:doctor
+    php artisan laraowl:doctor --test
+    ```
+
+    Check `config_cached` if recent changes to your environment have no effect. Refresh cached configuration and restart long-running workers after changing settings. The connection test needs PHP cURL.
+
+    In automatic mode, check `pending`, `oldest_seconds`, `bytes`, `max_bytes`, `last_status` and `cooldown_seconds`. Direct delivery and Laravel queues have no automatic outbox report. For a named queue, confirm a worker listens on that connection and queue.
+  </Tab>
+  <Tab title="Go">
+    Run these commands beside the monitored service's `go.mod`. Export the environment variables the service uses. The CLI does not load a `.env` file. Go may download missing dependencies before starting Doctor.
+
+    ```bash
+    go run github.com/laraowl/laraowl-go/cmd/laraowl-doctor
+    go run github.com/laraowl/laraowl-go/cmd/laraowl-doctor --test
+    ```
+
+    If your application builds its own configuration, call `laraowl.Doctor(ctx, cfg, true)` with that configuration. Pass `false` for local checks only.
+  </Tab>
+  <Tab title="Rust">
+    Install the CLI separately on the monitored service host. Adding the library to your application does not install the binary. Export the service environment first. The CLI does not load a `.env` file.
+
+    ```bash
+    cargo install laraowl --locked --bin laraowl-doctor
+    laraowl-doctor
+    laraowl-doctor --test
+    ```
+
+    If you configure the SDK in code, call `laraowl::doctor(&cfg, true).await` with that configuration. Pass `false` for local checks only.
+  </Tab>
+</Tabs>
+
+Go and Rust inspect pending batches on disk when you configure `LARAOWL_INGEST_SPOOL`. Doctor does not start a sender, replay records or inspect another process's in-memory buffer.
+
+## Interpret the result
+
+With `--test`, Doctor sends an empty POST to `/api/records` with a deliberately invalid batch ID. The receiver checks your key before validating that ID. Doctor follows no redirects and expects a response within five seconds.
+
+| Result | What to do next |
+| --- | --- |
+| `credentials: not tested` | Resolve local configuration errors, then run with `--test`. |
+| `credentials: verified` | The receiver returned HTTP 422 with `Invalid batch ID.` after authentication. Check that the key belongs to the project you are viewing. |
+| `credentials: rejected` | HTTP 401 indicates a rejected credential. Check the [project ingestion key](/getting-started/projects) and refresh the running configuration. |
+| `credentials: unverified` | Check DNS, TLS, the final server URL and proxy rules. A redirect, a different 422 or an unexpected 200 cannot confirm the key. Retry later for HTTP 429. |
+| `warning_requests` | Review `LARAOWL_SAMPLE_REQUESTS`. A rate of zero can exclude ordinary requests. Check [sampling rules](/sdks/delivery#choose-a-sampling-policy) before changing it. |
+| `warning_backlog` | Check connectivity and compare two reports after the next delivery attempt. A growing backlog warrants investigation. |
+
+**Why does processing stay unverified?** The receiver stops before it stores a record. This keeps the probe out of project statistics. If authentication succeeds but the dashboard stays empty, check the selected project, environment and time range. Then check [Cloud intake and storage](/getting-started/cloud) or [Community processing services](/reference/troubleshooting#data-isnt-showing-up-in-the-dashboard).
+
+## Share a report
+
+Use `--report` or `--json` for JSON output. Run the matching command in your monitored application and save the report outside any publicly served directory.
+
+<CodeGroup>
+```bash PHP
+php artisan laraowl:doctor --test --report > doctor.json
+```
+```bash Go
+go run github.com/laraowl/laraowl-go/cmd/laraowl-doctor --test --report > doctor.json
+```
+```bash Rust
+laraowl-doctor --test --report > doctor.json
+```
+</CodeGroup>
+
+The report omits tokens, server URLs, local paths, response bodies and customer records. Review it before sharing. Keep your environment file and raw application logs private.
+
+A `problem_` entry returns exit code 1. Warnings alone allow exit code 0. A successful offline check does not confirm authentication.

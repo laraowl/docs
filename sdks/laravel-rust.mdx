@@ -11,7 +11,7 @@ Use Rust 1.99 or later with `laravel-rust` 0.3. The repository is `laraowl-rust`
 
 ## Install the crate
 
-Install [laraowl 0.2.0 on crates.io](https://crates.io/crates/laraowl). If you used a Git or local dependency, remove its `laraowl` entry from your application's `Cargo.toml` first. Run the commands below beside that file.
+Install [laraowl 0.2.1 on crates.io](https://crates.io/crates/laraowl). If you used a Git or local dependency, remove its `laraowl` entry from your application's `Cargo.toml` first. Run the commands below beside that file.
 
 ```bash
 cargo add laraowl
@@ -80,8 +80,10 @@ Open a Laravel route that checks stock. In **Requests**, select the occurrence a
 
 Next, [connect this service to a PHP or Go trace](/sdks/native-integrations) or [check which fields you can capture](/sdks/privacy).
 
-## Upgrade to Rust SDK v0.2.0
+## Upgrade to Rust SDK v0.2.1
 
-In the **monitored Rust application**, change the `laraowl` dependency from `0.1` to `0.2`, keeping your existing features. Review the updated `Cargo.lock`, run `cargo test --locked` and rebuild the service. Restart the application and scheduler.
+Run [LaraOwl Doctor](/sdks/doctor) in the monitored application after upgrading. Start offline, then add `--test` to verify the project key without creating an event.
 
-The default hourly report includes the compiler, framework and SDK versions. For public crates, follow the [Cargo inventory instructions](https://github.com/laraowl/laraowl-rust/blob/v0.2.0/README.md#optional-cargo-inventory). Regenerate the inventory for each deployed target and feature set, then set `LARAOWL_CARGO_INVENTORY` to the file's absolute path. The resolved dependency graph can include code that the binary never executes. Check [Dependencies](/monitoring/dependencies) to verify coverage.
+In the **monitored Rust application**, keep `laraowl = "0.2"` and your existing features. If you pinned `=0.2.0`, update the pin first. Run `cargo update -p laraowl --precise 0.2.1`. Review the updated `Cargo.lock`, run `cargo test --locked` and rebuild the service. Restart the application and scheduler.
+
+The default hourly report includes the compiler, framework and SDK versions. For public crates, follow the [Cargo inventory instructions](https://github.com/laraowl/laraowl-rust/blob/v0.2.1/README.md#optional-cargo-inventory). Regenerate the inventory for each deployed target and feature set, then set `LARAOWL_CARGO_INVENTORY` to the file's absolute path. The resolved dependency graph can include code that the binary never executes. Check [Dependencies](/monitoring/dependencies) to verify coverage.

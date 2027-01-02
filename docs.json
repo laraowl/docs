@@ -32,7 +32,8 @@
           "sdks/laravel-rust",
           "sdks/native-integrations",
           "sdks/privacy",
-          "sdks/delivery"
+          "sdks/delivery",
+          "sdks/doctor"
         ]
       },
       {

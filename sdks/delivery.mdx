@@ -5,6 +5,8 @@ description: "Understand background sending, batch limits, retries and what a mi
 
 The current SDKs handle ordinary telemetry without a separate agent or a manually started delivery worker. Your own application jobs still need their usual workers. A self-hosted LaraOwl server has [its own processing services](/reference/architecture).
 
+If records are missing, run [LaraOwl Doctor](/sdks/doctor) in the monitored application to inspect delivery settings and pending batches.
+
 ## How records leave the application
 
 <Tabs>
@@ -25,7 +27,7 @@ The current SDKs handle ordinary telemetry without a separate agent or a manuall
 
 | Default | Effect |
 | --- | --- |
-| `LARAOWL_INGEST_BUFFER=5000` | The local buffer also has a 16 MiB encoded size cap. Excess records can drop. |
+| `LARAOWL_INGEST_BUFFER=5000` | The PHP automatic outbox also limits encoded payloads to 16 MiB by default. From PHP SDK v1.4.1, set `LARAOWL_INGEST_MAX_BYTES` to change that limit. Non-positive values restore the default. |
 | 500 events, about one second or a 4 MiB payload budget | The sender can flush early. A single user request can produce many events. |
 | Two in-flight batches | The automatic sender limits concurrent telemetry requests. |
 | 16 KiB compression threshold | Eligible JSON batches can use gzip. HTTP 415 triggers a plain JSON fallback. |
@@ -39,6 +41,8 @@ Set `LARAOWL_INGEST_SPOOL` to a private, writable directory outside the web root
 
 - **PHP** expires automatic outbox entries after five minutes by default. An explicit spool extends this to 24 hours and allows up to 20 attempts.
 - **Go and Rust** can replay spooled transient failures at startup and once per minute. Each spool targets up to 64 batches and 32 MiB with 24-hour expiry. `LARAOWL_QUEUE_RETRY=true` allows up to 20 attempts.
+
+From PHP SDK v1.4.1, processes sharing an automatic outbox observe the same retry delay after a network error, HTTP 408, 429 or 5xx. The delay doubles from one second to a maximum of 60 seconds. A longer `Retry-After` can extend it to 300 seconds. New records can still enter the outbox. Check `cooldown_seconds` in Doctor before restarting workers.
 
 Use [Flows](/monitoring/flows) and its separate `LARAOWL_FLOW_SPOOL` for business transitions. Keep your own durable source of truth for orders and payments.
 

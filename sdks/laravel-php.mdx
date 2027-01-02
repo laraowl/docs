@@ -3,7 +3,7 @@ title: "Laravel PHP"
 description: "Install the Laravel client with Composer, configure the destination and see requests, queries, jobs and exceptions."
 ---
 
-Use [laraowl/client v1.4.0 on Packagist](https://packagist.org/packages/laraowl/client) with PHP 8.2 or later, zlib, Laravel 10–13 and Composer. Start with a [project ingestion key](/getting-started/projects). Run these commands in the **Laravel application you want to monitor**.
+Use [laraowl/client v1.4.1 on Packagist](https://packagist.org/packages/laraowl/client) with PHP 8.2 or later, zlib, Laravel 10–13 and Composer. Start with a [project ingestion key](/getting-started/projects). Run these commands in the **Laravel application you want to monitor**.
 
 <Note>
   [Upgrade Community to v1.5.0](/self-hosting/updating) or confirm your Cloud receiver supports security events and inventory before updating the SDK. Review [capture settings](/monitoring/dependencies) in the monitored application.
@@ -112,8 +112,10 @@ The current client starts its own [background sender](/sdks/delivery) when the h
 
 For important business transitions, use [Flow delivery](/monitoring/flows#buffer-events-in-laravel).
 
-## Upgrade to PHP SDK v1.4.0
+## Upgrade to PHP SDK v1.4.1
 
-Check your Composer constraints in the **monitored Laravel application**. Review the [upgrade notes](https://github.com/laraowl/client/blob/v1.4.0/RELEASE_NOTES.md) before changing Carbon dependencies. If you published the configuration, merge the new `inventory` and `privacy` settings from `vendor/laraowl/client/config/laraowl.php`. Running the installer again overwrites the published file.
+Run [LaraOwl Doctor](/sdks/doctor) in the monitored application after upgrading. Start offline, then add `--test` to verify the project key without creating an event.
+
+Check your Composer constraints in the **monitored Laravel application**. Review the [upgrade notes](https://github.com/laraowl/client/blob/v1.4.1/RELEASE_NOTES.md) before changing Carbon dependencies. If you published the configuration, merge `ingest.max_bytes` and any missing `inventory` and `privacy` settings from `vendor/laraowl/client/config/laraowl.php`. Running the installer again overwrites the published file.
 
 Refresh cached configuration and restart the workers and scheduler. Run `php artisan schedule:list` and look for `laraowl:dependencies`. Use the same PHP environment as the application. The hourly report uses installed versions for supported production packages and falls back to Composer lock data. Development packages are excluded. Check the result in [Dependencies](/monitoring/dependencies).

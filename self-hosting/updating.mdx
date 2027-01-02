@@ -48,7 +48,7 @@ Restart the web process, workers, Reverb and scheduler on the same release. For 
 ### Verify the upgrade
 
 - Find a request captured before the update and send a new request from one application. Confirm that both appear in the same project. Older failed requests do not create new issues during migration.
-- Check [dependency monitoring](/monitoring/dependencies) and upgrade one instance first. Use [PHP v1.4.0](/sdks/laravel-php), [Go v0.2.0](/sdks/laravel-go) or [Rust v0.2.0](/sdks/laravel-rust). Check the reported environment, version and last refresh before rolling out to other instances.
+- Check [dependency monitoring](/monitoring/dependencies) and upgrade one instance first. Use at least [PHP v1.4.0](/sdks/laravel-php), [Go v0.2.0](/sdks/laravel-go) or [Rust v0.2.0](/sdks/laravel-rust). Check the reported environment, version and last refresh before rolling out to other instances.
 - If you must use a new SDK with an older receiver, set both flags below in the **monitored application** before you upgrade it. Older receivers can reject a mixed batch. Refresh configuration and restart long-running processes. Remove the overrides only when every receiver supports the new events.
 
 ```dotenv

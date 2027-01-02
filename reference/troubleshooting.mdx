@@ -31,6 +31,8 @@ docker compose logs --tail=100 app horizon reverb
 
 ## Data isn't showing up in the dashboard
 
+Run [LaraOwl Doctor](/sdks/doctor) in the monitored application first. Use `--test` to check the project key without creating a record. To confirm actual delivery, continue with a normal request.
+
 1. Open a route that reaches the monitored application. Select the correct team, project and time window. Reload the list.
 2. Confirm the running application has the intended base URL and key. Check that `LARAOWL_ENABLED` is not false and `LARAOWL_SAMPLE_REQUESTS` is above zero.
 3. Check the SDK in the **monitored application**.
