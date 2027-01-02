@@ -13,12 +13,24 @@ Keep LaraOwl current to receive new features, security patches, and bug fixes. T
   **Back up your database before every update.** Migrations can alter schema and are not always reversible. Take a full database dump first.
 </Warning>
 
+## Upgrade from v1.5.0 to v1.5.1
+
+Follow the Docker or Composer steps below on your LaraOwl server. This update adds no migrations to v1.5.0 and requires no SDK changes. Rebuild the frontend if you install from source. Refresh your configuration cache if you use one and restart long-running workers.
+
+- Open [Live Requests](/investigation/requests#follow-live-requests) and send a request to a monitored app. Check that you can open its timeline.
+- Check the dashboard with and without records. The update fixes cached lists, time boundaries and MySQL rollup queries.
+- If you use `LARAOWL_TRUSTED_PROXY`, check that your server generates HTTPS links behind your configured proxy. Only the forwarded scheme is trusted. Login throttling now groups attempts by account and IP when LaraOwl finds the account.
+- Check your next scheduled cleanup. Record pruning processes up to 64 projects at a time and keeps records that expire during the run until the next pass. A retention period of zero keeps all records.
+- Laravel’s internal `Cache::flexible()` creation timestamps no longer count as separate cache operations when LaraOwl can identify their keys. Masked keys and historical totals stay unchanged.
+
+Thanks to [@iamoracle](https://github.com/laraowl/laraowl/pull/62) for Live Requests, [SanzarRehman](https://github.com/laraowl/laraowl/pull/70) for the dashboard cache fix, [Anthony Bär](https://github.com/laraowl/laraowl/pull/63) for the login and proxy fixes and [S M Rishad](https://github.com/laraowl/laraowl/pull/61) for the retention and cache fixes.
+
 ## Upgrade from v1.4.0 to v1.5.0
 
 Upgrade the **LaraOwl server** before your applications. Keep the old SDKs running until all receivers can accept security events and dependency inventories.
 
 1. Back up the database, application key, storage, environment and queued work. Keep a copy of the current build. Drain workers and pause ingestion during the switch.
-2. Check available disk space. This upgrade has ten migrations covering security, reports, releases, alert ownership, failed requests and dependencies. PostgreSQL needs permission to create functions, triggers and indexes. Run migrations outside an enclosing transaction so the concurrent index can build.
+2. Check available disk space. This upgrade has eleven migrations covering security, reports, releases, alert ownership, failed requests and dependencies. PostgreSQL needs permission to create functions, triggers and indexes. Run migrations outside an enclosing transaction so the concurrent index can build.
 3. Follow the installation-specific steps below. For a manual deployment, run these commands in the new **server release directory** with your existing environment.
 
 ```bash

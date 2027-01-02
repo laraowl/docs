@@ -22,6 +22,15 @@ Imagine a customer says checkout took three seconds. Start with the request they
 
 In this example, the inventory call accounts for most of the checkout time. The visible query takes only 12 ms. Inspect the rest of the inventory handler and its dependencies next. Adding the durations together would count nested work more than once.
 
+## Follow live requests
+
+Open **Requests → Live** in v1.5.1 or later. Reproduce the action in your application, then search by path, route, IP address or user ID in the same search box. Narrow the list by HTTP method or status and select a row to inspect its timeline.
+
+- Hover over the status indicator or focus it with your keyboard to check the connection. The feed uses WebSocket updates when connected and otherwise checks every five seconds. It stops fetching while the tab is hidden and catches up when you return.
+- Choose **Pause** to hold the list still. **Clear** hides the current rows until you reload or change filters. It does not delete stored requests.
+- The view keeps up to 1,000 rows. Use the regular **Requests** view for older history. Delayed requests can appear out of order. Sampling and privacy filters can leave requests or identifiers out of the feed.
+- Slow requests use the route threshold, or one second if you have not set one. A disabled threshold stays off.
+
 ## Explore the timeline
 
 On the occurrence page, scroll to **Timeline**. Each bar starts at the event’s offset from the earliest captured timestamp. Its width represents the duration. A linked job can continue after the request finishes, so the full timeline can be longer than the request.
